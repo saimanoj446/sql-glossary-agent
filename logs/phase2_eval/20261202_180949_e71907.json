@@ -1,0 +1,396 @@
+{
+  "run_id": "20261202_180949_e71907",
+  "version": "phase-2",
+  "model": "openai/gpt-oss-120b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T18:09:49.359786+00:00",
+  "finished_at": "2026-12-02T18:09:53.389623+00:00",
+  "input": "How much net revenue was generated in the last 30 days of the dataset (ending on the snapshot date)?",
+  "plan": {
+    "steps": [
+      "Identify the maximum snapshot date present in the orders table.",
+      "Filter orders to those with order_date within the 30 days preceding that snapshot date.",
+      "Calculate net revenue as sum(gross_amount) minus sum(discount) minus sum(refunded_amount) for the filtered orders."
+    ],
+    "tables_needed": [
+      "orders"
+    ],
+    "glossary_queries": [
+      "net revenue",
+      "snapshot date",
+      "order date"
+    ],
+    "privacy_risk": false
+  },
+  "llm_calls": [
+    {
+      "turn": 1,
+      "stage": "plan",
+      "offset_ms": 1336.31,
+      "latency_ms": 1333.26,
+      "prompt_tokens": 338,
+      "completion_tokens": 127,
+      "total_tokens": 465,
+      "assistant_content": "{\n  \"steps\": [\n    \"Identify the maximum snapshot date present in the orders table.\",\n    \"Filter orders to those with order_date within the 30 days preceding that snapshot date.\",\n    \"Calculate net revenue as sum(gross_amount) minus sum(discount) minus sum(refunded_amount) for the filtered orders.\"\n  ],\n  \"tables_needed\": [\"orders\"],\n  \"glossary_queries\": [\"net revenue\", \"snapshot date\", \"order date\"],\n  \"privacy_risk\": false\n}",
+      "tool_calls_requested": []
+    },
+    {
+      "turn": 2,
+      "stage": "reason",
+      "offset_ms": 2858.54,
+      "latency_ms": 1489.14,
+      "prompt_tokens": 1338,
+      "completion_tokens": 316,
+      "total_tokens": 1654,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_292187a7-7f7d-4e59-ae4c-1d8dbb1d9542",
+          "name": "execute_sql",
+          "arguments": "{\"max_rows\":1,\"sql\":\"SELECT SUM(gross_amount - discount_amount - refunded_amount) AS net_revenue\\nFROM orders\\nWHERE status IN ('completed','partially_refunded')\\n  AND order_date BETWEEN DATE '2025-12-02' AND DATE '2025-12-31';\"}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "stage": "reason",
+      "offset_ms": 4029.95,
+      "latency_ms": 1166.28,
+      "prompt_tokens": 1459,
+      "completion_tokens": 305,
+      "total_tokens": 1764,
+      "assistant_content": "{\n  \"answer\": \"The net revenue generated in the last 30 days of the dataset (2025-12-02 to 2025-12-31) is **$156,308.18**.\",\n  \"sql_query\": \"SELECT SUM(gross_amount - discount_amount - refunded_amount) AS net_revenue\\nFROM orders\\nWHERE status IN ('completed','partially_refunded')\\n  AND order_date BETWEEN DATE '2025-12-02' AND DATE '2025-12-31';\",\n  \"tables_used\": [\"orders\"],\n  \"glossary_rules_used\": [\n    \"Net Revenue formula: SUM(gross_amount - discount_amount - refunded_amount)\",\n    \"Eligible Order Statuses: status IN ('completed', 'partially_refunded')\",\n    \"Snapshot Date rule: anchor relative windows to DATE '2025-12-31'\"\n  ],\n  \"caveats\": null\n}",
+      "tool_calls_requested": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.05,
+      "duration_ms": 2.82,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 2,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1337.0,
+      "duration_ms": 31.45,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "orders"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "orders",
+        "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel.",
+        "row_count": 850,
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 850,
+            "pii_restricted": false,
+            "sample_values": [
+              "ORD-10001",
+              "ORD-10002",
+              "ORD-10003",
+              "ORD-10004",
+              "ORD-10005"
+            ]
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0056",
+              "CUST-0107",
+              "CUST-0122",
+              "CUST-0096",
+              "CUST-0106"
+            ]
+          },
+          {
+            "name": "product_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "PROD-08",
+              "PROD-06",
+              "PROD-02",
+              "PROD-09",
+              "PROD-14"
+            ]
+          },
+          {
+            "name": "order_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 341,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-08-10",
+              "2025-02-19",
+              "2025-02-05",
+              "2025-03-09",
+              "2025-07-02"
+            ]
+          },
+          {
+            "name": "quantity",
+            "type": "BIGINT",
+            "null_count": 0,
+            "distinct_count": 12,
+            "pii_restricted": false,
+            "sample_values": [
+              "7",
+              "11",
+              "2",
+              "9",
+              "12"
+            ]
+          },
+          {
+            "name": "gross_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 134,
+            "pii_restricted": false,
+            "sample_values": [
+              "1470.0",
+              "2090.0",
+              "900.0",
+              "2160.0",
+              "6240.0"
+            ]
+          },
+          {
+            "name": "discount_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 196,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "108.0",
+              "104.0",
+              "1500.0",
+              "1350.0"
+            ]
+          },
+          {
+            "name": "refunded_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 85,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "864.32",
+              "1821.19",
+              "263.9",
+              "413.4"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "cancelled",
+              "completed",
+              "pending",
+              "partially_refunded",
+              "fraud_hold"
+            ]
+          },
+          {
+            "name": "sales_channel",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "self_serve",
+              "partner",
+              "sales_led"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 3,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1337.39,
+      "duration_ms": 0.1,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "net revenue"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "net revenue",
+        "matches": [
+          {
+            "title": "Net Revenue",
+            "content": "- **Formula:** `SUM(gross_amount - discount_amount - refunded_amount)`\n- **Eligible Order Statuses:** `status IN ('completed', 'partially_refunded')`.\n- **Excluded Order Statuses:** Orders with `status IN ('cancelled', 'fraud_hold', 'pending')` MUST be excluded from all revenue, discount, and order-volume revenue calculations unless the question explicitly asks about cancelled, fraud-hold, or pending orders.",
+            "score": 12
+          },
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 6
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1337.64,
+      "duration_ms": 0.06,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "snapshot date"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "snapshot date",
+        "matches": [
+          {
+            "title": "Snapshot Date and Calendar Rules",
+            "content": "- **Dataset Snapshot Date (\"today\" / \"current date\"):** `2025-12-31`.\n- Never use SQL `CURRENT_DATE` or `NOW()` in analytics queries; always anchor relative windows (e.g., \"last 90 days\", \"last 60 days\", \"this quarter\") to `DATE '2025-12-31'`.\n- **Fiscal Quarters:** Calendar quarters in 2025:\n  - `Q1`: `2025-01-01` to `2025-03-31`\n  - `Q2`: `2025-04-01` to `2025-06-30`\n  - `Q3`: `2025-07-01` to `2025-09-30`\n  - `Q4`: `2025-10-01` to `2025-12-31`",
+            "score": 14
+          },
+          {
+            "title": "Active Customer",
+            "content": "- A customer is considered **Active** if:\n  1. `customers.account_status = 'active'`, AND\n  2. They placed at least 1 order with `orders.status = 'completed'` within the 90-day window ending on `2025-12-31` (`order_date BETWEEN DATE '2025-10-02' AND DATE '2025-12-31'`).",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 5,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1337.71,
+      "duration_ms": 0.02,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "order date"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "order date",
+        "matches": [
+          {
+            "title": "Snapshot Date and Calendar Rules",
+            "content": "- **Dataset Snapshot Date (\"today\" / \"current date\"):** `2025-12-31`.\n- Never use SQL `CURRENT_DATE` or `NOW()` in analytics queries; always anchor relative windows (e.g., \"last 90 days\", \"last 60 days\", \"this quarter\") to `DATE '2025-12-31'`.\n- **Fiscal Quarters:** Calendar quarters in 2025:\n  - `Q1`: `2025-01-01` to `2025-03-31`\n  - `Q2`: `2025-04-01` to `2025-06-30`\n  - `Q3`: `2025-07-01` to `2025-09-30`\n  - `Q4`: `2025-10-01` to `2025-12-31`",
+            "score": 8
+          },
+          {
+            "title": "Active Customer",
+            "content": "- A customer is considered **Active** if:\n  1. `customers.account_status = 'active'`, AND\n  2. They placed at least 1 order with `orders.status = 'completed'` within the 90-day window ending on `2025-12-31` (`order_date BETWEEN DATE '2025-10-02' AND DATE '2025-12-31'`).",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 6,
+      "batch_id": 3,
+      "execution_mode": "sequential",
+      "started_offset_ms": 2858.63,
+      "duration_ms": 4.89,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "max_rows": 1,
+        "sql": "SELECT SUM(gross_amount - discount_amount - refunded_amount) AS net_revenue\nFROM orders\nWHERE status IN ('completed','partially_refunded')\n  AND order_date BETWEEN DATE '2025-12-02' AND DATE '2025-12-31';"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "net_revenue"
+        ],
+        "rows": [
+          [
+            156308.18
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false
+      }
+    }
+  ],
+  "final_output": {
+    "status": "ok",
+    "answer": "The net revenue generated in the last 30 days of the dataset (2025-12-02 to 2025-12-31) is **$156,308.18**.",
+    "sql_query": "SELECT SUM(gross_amount - discount_amount - refunded_amount) AS net_revenue\nFROM orders\nWHERE status IN ('completed','partially_refunded')\n  AND order_date BETWEEN DATE '2025-12-02' AND DATE '2025-12-31';",
+    "tables_used": [
+      "orders"
+    ],
+    "glossary_rules_used": [
+      "Net Revenue formula: SUM(gross_amount - discount_amount - refunded_amount)",
+      "Eligible Order Statuses: status IN ('completed', 'partially_refunded')",
+      "Snapshot Date rule: anchor relative windows to DATE '2025-12-31'"
+    ],
+    "caveats": null
+  },
+  "totals": {
+    "wall_time_ms": 4030.22,
+    "llm_time_ms": 3988.68,
+    "tool_time_ms": 39.34,
+    "prompt_tokens": 3135,
+    "completion_tokens": 748,
+    "total_tokens": 3883,
+    "llm_call_count": 3,
+    "tool_call_count": 6,
+    "parallel_batches": 1
+  }
+}

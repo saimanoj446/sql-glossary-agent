@@ -103,3 +103,105 @@ def test_agent_end_to_end_and_logs(tmp_path: Path) -> None:
         assert any(tc["execution_mode"] == "parallel" for tc in trace["tool_calls"])
     finally:
         store.close()
+
+
+def test_phase2_plan_fallback_and_tool_cache(tmp_path: Path) -> None:
+    store = AnalyticsStore()
+    sql = "SELECT COUNT(*) AS cnt FROM orders WHERE status = 'completed'"
+    final_json = json.dumps({
+        "answer": "Verified count.",
+        "sql_query": sql,
+        "tables_used": ["orders"],
+        "glossary_rules_used": [],
+        "caveats": None,
+    })
+
+    fake_client = FakeClient([
+        _make_completion(content="", prompt_tokens=90, completion_tokens=400),
+        _make_completion(
+            content=None,
+            tool_calls=[
+                ("tc_1", "get_table_schema", {"table_name": "orders"}),
+                ("tc_2", "execute_sql", {"sql": sql}),
+            ],
+            prompt_tokens=200,
+            completion_tokens=40,
+        ),
+        _make_completion(
+            content=None,
+            tool_calls=[("tc_3", "get_table_schema", {"table_name": "orders"})],
+            prompt_tokens=250,
+            completion_tokens=20,
+        ),
+        _make_completion(content=final_json, prompt_tokens=280, completion_tokens=50),
+    ])
+
+    try:
+        agent = AnalyticsAgent(
+            store=store,
+            client=fake_client,
+            model="openai/gpt-oss-120b",
+            logs_dir=tmp_path,
+        )
+        result = agent.run("How many completed orders exist?")
+        assert result.status == "ok"
+        assert result.sql_query == sql
+
+        trace = json.loads(result.json_log_path.read_text(encoding="utf-8"))
+        assert len(trace["plan"]["steps"]) >= 1
+        cached_calls = [tc for tc in trace["tool_calls"] if tc["output"].get("cached") is True]
+        assert len(cached_calls) == 1
+    finally:
+        store.close()
+
+
+def test_phase2_blocks_unexecuted_sql_hallucination(tmp_path: Path) -> None:
+    store = AnalyticsStore()
+    sql = "SELECT COUNT(*) AS cnt FROM orders WHERE status = 'completed'"
+    plan_json = json.dumps({
+        "steps": ["Query orders"],
+        "tables_needed": ["orders"],
+        "glossary_queries": [],
+        "privacy_risk": False,
+    })
+    fabricated_json = json.dumps({
+        "answer": "999999 completed orders.",
+        "sql_query": sql,
+        "tables_used": ["orders"],
+        "glossary_rules_used": [],
+        "caveats": None,
+    })
+    verified_json = json.dumps({
+        "answer": "Verified count from DuckDB.",
+        "sql_query": sql,
+        "tables_used": ["orders"],
+        "glossary_rules_used": [],
+        "caveats": None,
+    })
+
+    fake_client = FakeClient([
+        _make_completion(content=plan_json, prompt_tokens=80, completion_tokens=30),
+        _make_completion(content=fabricated_json, prompt_tokens=150, completion_tokens=40),
+        _make_completion(
+            content=None,
+            tool_calls=[("tc_1", "execute_sql", {"sql": sql})],
+            prompt_tokens=210,
+            completion_tokens=30,
+        ),
+        _make_completion(content=verified_json, prompt_tokens=260, completion_tokens=40),
+    ])
+
+    try:
+        agent = AnalyticsAgent(
+            store=store,
+            client=fake_client,
+            model="openai/gpt-oss-120b",
+            logs_dir=tmp_path,
+        )
+        result = agent.run("How many completed orders exist?")
+        assert result.status == "ok"
+        assert "Verified count" in result.answer
+        trace = json.loads(result.json_log_path.read_text(encoding="utf-8"))
+        assert any(tc["tool_name"] == "execute_sql" for tc in trace["tool_calls"])
+    finally:
+        store.close()

@@ -60,6 +60,51 @@ class GlossarySection:
     content: str
 
 
+_GLOSSARY_STOPWORDS: set[str] = {
+    "the", "and", "for", "with", "from", "into", "that", "this", "what",
+    "which", "how", "many", "all", "per", "each", "by", "of", "in", "on",
+    "to", "is", "are", "sql", "query", "table", "data", "issue", "notes",
+    "zero", "pack", "2025", "order", "orders", "customer", "customers",
+    "product", "products", "ticket", "tickets", "amount", "copy",
+}
+
+_GLOSSARY_SYNONYMS: dict[str, list[str]] = {
+    "profitability": ["margin", "cogs"],
+    "profit": ["margin", "gross"],
+    "backlog": ["open", "resolution"],
+    "quarter": ["fiscal", "q1", "q2", "q3", "q4"],
+    "quarterly": ["fiscal", "q1", "q2", "q3", "q4"],
+    "today": ["snapshot", "2025-12-31"],
+    "current": ["snapshot", "2025-12-31"],
+    "pii": ["privacy", "restricted"],
+    "email": ["privacy", "pii"],
+    "phone": ["privacy", "pii"],
+}
+
+
+def format_schema_compact(schema: dict[str, Any]) -> str:
+    """Format a get_table_schema payload as a token-efficient single-line summary."""
+    if not schema.get("ok"):
+        return f"ERROR: {schema.get('error', 'unknown schema error')}"
+    cols_fmt: list[str] = []
+    for col in schema.get("columns", []):
+        name = col["name"]
+        ctype = col["type"]
+        if col.get("pii_restricted"):
+            cols_fmt.append(f"{name} {ctype} [PII_RESTRICTED]")
+            continue
+        notes: list[str] = []
+        if col.get("null_count", 0) > 0:
+            notes.append(f"nulls={col['null_count']}")
+        distinct = col.get("distinct_count", 0)
+        samples = col.get("sample_values") or []
+        if 0 < distinct <= 6 and samples:
+            notes.append("vals=" + "|".join(samples))
+        suffix = f" ({', '.join(notes)})" if notes else ""
+        cols_fmt.append(f"{name} {ctype}{suffix}")
+    return f"{schema['table_name']} ({schema['row_count']} rows): " + ", ".join(cols_fmt)
+
+
 class AnalyticsStore:
     """Thread-safe read-only analytical store over local CSVs and glossary.md."""
 
@@ -165,26 +210,36 @@ class AnalyticsStore:
         finally:
             cursor.close()
 
-    def search_glossary(self, query: str, top_k: int = 3) -> dict[str, Any]:
-        tokens = [t for t in re.findall(r"[a-z0-9_]+", query.lower()) if len(t) >= 2]
+    def search_glossary(self, query: str, top_k: int = 2) -> dict[str, Any]:
+        raw_tokens = [t for t in re.findall(r"[a-z0-9_]+", query.lower()) if len(t) >= 2]
+        tokens: list[str] = []
+        for tok in raw_tokens:
+            if tok not in _GLOSSARY_STOPWORDS:
+                tokens.append(tok)
+                tokens.extend(_GLOSSARY_SYNONYMS.get(tok, []))
+
         if not tokens:
-            matches = [
-                {"title": s.title, "content": s.content, "score": 1}
-                for s in self._glossary_sections[:top_k]
-            ]
-            return {"ok": True, "query": query, "matches": matches}
+            return {
+                "ok": True,
+                "query": query,
+                "matches": [],
+                "note": "No specific glossary term matched. Available sections: "
+                + ", ".join(s.title for s in self._glossary_sections),
+            }
 
         scored: list[tuple[int, GlossarySection]] = []
         for sec in self._glossary_sections:
             title_lower = sec.title.lower()
             body_lower = sec.content.lower()
             score = 0
+            title_hits = 0
             for tok in set(tokens):
                 if tok in title_lower:
-                    score += 4
+                    score += 5
+                    title_hits += 1
                 if tok in body_lower:
-                    score += body_lower.count(tok)
-            if score > 0:
+                    score += min(body_lower.count(tok), 3)
+            if title_hits > 0 or score >= 3:
                 scored.append((score, sec))
 
         scored.sort(key=lambda item: item[0], reverse=True)

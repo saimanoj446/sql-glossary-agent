@@ -1,0 +1,927 @@
+{
+  "run_id": "20261202_172602_9cdacb",
+  "version": "phase-1",
+  "model": "openai/gpt-oss-20b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T17:26:02.572531+00:00",
+  "finished_at": "2026-12-02T17:29:25.720285+00:00",
+  "input": "Which APAC enterprise customers have completed orders for Zero-Copy Governance Pack (PROD-14)?",
+  "plan": {
+    "steps": [
+      "Identify APAC enterprise customers from customers table",
+      "Find completed orders for SKU PROD-14 in orders table",
+      "Join orders with customers to list matching customers",
+      "Return list of customer identifiers or names"
+    ],
+    "tables_needed": [
+      "customers",
+      "orders",
+      "products"
+    ],
+    "glossary_queries": [
+      "APAC region",
+      "enterprise segment",
+      "Zero-Copy Governance Pack"
+    ],
+    "privacy_risk": false
+  },
+  "llm_calls": [
+    {
+      "turn": 1,
+      "stage": "plan",
+      "offset_ms": 939.3,
+      "latency_ms": 936.77,
+      "prompt_tokens": 440,
+      "completion_tokens": 333,
+      "total_tokens": 773,
+      "assistant_content": "{\"steps\":[\"Identify APAC enterprise customers from customers table\",\"Find completed orders for SKU PROD-14 in orders table\",\"Join orders with customers to list matching customers\",\"Return list of customer identifiers or names\"],\"tables_needed\":[\"customers\",\"orders\",\"products\"],\"glossary_queries\":[\"APAC region\",\"enterprise segment\",\"Zero-Copy Governance Pack\"],\"privacy_risk\":false}",
+      "tool_calls_requested": []
+    },
+    {
+      "turn": 2,
+      "stage": "reason",
+      "offset_ms": 17307.45,
+      "latency_ms": 16340.82,
+      "prompt_tokens": 3981,
+      "completion_tokens": 378,
+      "total_tokens": 4359,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_45134ae3-abf9-40e5-963d-fab26a724c10",
+          "name": "validate_sql",
+          "arguments": "{\"sql\":\"SELECT DISTINCT c.customer_id, c.company_name\\nFROM customers c\\nJOIN orders o ON c.customer_id = o.customer_id\\nWHERE c.region = 'APAC'\\n  AND c.segment = 'enterprise'\\n  AND o.product_id = 'PROD-14'\\n  AND o.status = 'completed';\"}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "stage": "reason",
+      "offset_ms": 52419.21,
+      "latency_ms": 35109.04,
+      "prompt_tokens": 4146,
+      "completion_tokens": 97,
+      "total_tokens": 4243,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_53b785b8-3b16-45f2-b803-d1b3c35f63cf",
+          "name": "execute_sql",
+          "arguments": "{\"max_rows\":50,\"sql\":\"SELECT DISTINCT c.customer_id, c.company_name\\nFROM customers c\\nJOIN orders o ON c.customer_id = o.customer_id\\nWHERE c.region = 'APAC'\\n  AND c.segment = 'enterprise'\\n  AND o.product_id = 'PROD-14'\\n  AND o.status = 'completed';\"}"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "stage": "reason",
+      "offset_ms": 85686.9,
+      "latency_ms": 33263.95,
+      "prompt_tokens": 4273,
+      "completion_tokens": 211,
+      "total_tokens": 4484,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_6c98fa34-2e58-4e45-98b7-08a3afb14aff",
+          "name": "execute_sql",
+          "arguments": "{\"max_rows\":20,\"sql\":\"SELECT order_id, customer_id, status FROM orders WHERE product_id = 'PROD-14' LIMIT 20;\"}"
+        }
+      ]
+    },
+    {
+      "turn": 5,
+      "stage": "reason",
+      "offset_ms": 119708.11,
+      "latency_ms": 34013.04,
+      "prompt_tokens": 4693,
+      "completion_tokens": 94,
+      "total_tokens": 4787,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_c880d270-151a-49c0-bef2-d59356b5a0db",
+          "name": "execute_sql",
+          "arguments": "{\"sql\":\"SELECT order_id, customer_id, status FROM orders WHERE product_id = 'PROD-14' AND status = 'completed' LIMIT 10;\"}"
+        }
+      ]
+    },
+    {
+      "turn": 6,
+      "stage": "reason",
+      "offset_ms": 158850.93,
+      "latency_ms": 39139.78,
+      "prompt_tokens": 4783,
+      "completion_tokens": 107,
+      "total_tokens": 4890,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_c894a8ee-1931-42d2-b56f-f5228ef82e0c",
+          "name": "search_glossary",
+          "arguments": "{\"query\":\"Zero-Copy Governance Pack\"}"
+        }
+      ]
+    },
+    {
+      "turn": 7,
+      "stage": "reason",
+      "offset_ms": 194637.14,
+      "latency_ms": 35785.95,
+      "prompt_tokens": 5157,
+      "completion_tokens": 414,
+      "total_tokens": 5571,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_184c7169-9bef-4b84-a343-b419bdb85ae0",
+          "name": "execute_sql",
+          "arguments": "{\"sql\":\"SELECT order_id, customer_id, status FROM orders WHERE product_id = 'PROD-14' AND status = 'completed';\"}"
+        }
+      ]
+    },
+    {
+      "turn": 8,
+      "stage": "reason",
+      "offset_ms": 203147.62,
+      "latency_ms": 8508.74,
+      "prompt_tokens": 5243,
+      "completion_tokens": 374,
+      "total_tokens": 5617,
+      "assistant_content": "{\"answer\":\"No APAC enterprise customers have completed orders for the Zero‑Copy Governance Pack (PROD‑14).\",\"sql_query\":\"SELECT DISTINCT c.customer_id, c.company_name\\nFROM customers c\\nJOIN orders o ON c.customer_id = o.customer_id\\nWHERE c.region = 'APAC'\\n  AND c.segment = 'enterprise'\\n  AND o.product_id = 'PROD-14'\\n  AND o.status = 'completed';\",\"tables_used\":[\"customers\",\"orders\"],\"glossary_rules_used\":[],\"caveats\":\"No completed orders found for PROD‑14 among APAC enterprise customers.\"}",
+      "tool_calls_requested": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.06,
+      "duration_ms": 2.3,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 2,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 939.74,
+      "duration_ms": 20.3,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "customers"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "customers",
+        "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields.",
+        "row_count": 140,
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0001",
+              "CUST-0002",
+              "CUST-0003",
+              "CUST-0004",
+              "CUST-0005"
+            ]
+          },
+          {
+            "name": "full_name",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 107,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "email",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "phone",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "company_name",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 98,
+            "pii_restricted": false,
+            "sample_values": [
+              "SignalForge AI",
+              "BluePeak Bio",
+              "Cobalt Logistics",
+              "Redwood FinTech",
+              "Northstar Freight"
+            ]
+          },
+          {
+            "name": "segment",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "enterprise",
+              "mid_market",
+              "smb"
+            ]
+          },
+          {
+            "name": "region",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 4,
+            "pii_restricted": false,
+            "sample_values": [
+              "NA",
+              "LATAM",
+              "EMEA",
+              "APAC"
+            ]
+          },
+          {
+            "name": "signup_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 129,
+            "pii_restricted": false,
+            "sample_values": [
+              "2023-07-07",
+              "2024-02-21",
+              "2023-12-02",
+              "2025-01-14",
+              "2025-02-23"
+            ]
+          },
+          {
+            "name": "account_status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "active",
+              "paused",
+              "deleted"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 3,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 940.02,
+      "duration_ms": 24.88,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "orders"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "orders",
+        "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel.",
+        "row_count": 850,
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 850,
+            "pii_restricted": false,
+            "sample_values": [
+              "ORD-10001",
+              "ORD-10002",
+              "ORD-10003",
+              "ORD-10004",
+              "ORD-10005"
+            ]
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0056",
+              "CUST-0107",
+              "CUST-0122",
+              "CUST-0096",
+              "CUST-0106"
+            ]
+          },
+          {
+            "name": "product_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "PROD-08",
+              "PROD-06",
+              "PROD-02",
+              "PROD-09",
+              "PROD-14"
+            ]
+          },
+          {
+            "name": "order_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 341,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-08-10",
+              "2025-02-19",
+              "2025-02-05",
+              "2025-03-09",
+              "2025-07-02"
+            ]
+          },
+          {
+            "name": "quantity",
+            "type": "BIGINT",
+            "null_count": 0,
+            "distinct_count": 12,
+            "pii_restricted": false,
+            "sample_values": [
+              "7",
+              "11",
+              "2",
+              "9",
+              "12"
+            ]
+          },
+          {
+            "name": "gross_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 134,
+            "pii_restricted": false,
+            "sample_values": [
+              "1470.0",
+              "2090.0",
+              "900.0",
+              "2160.0",
+              "6240.0"
+            ]
+          },
+          {
+            "name": "discount_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 196,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "108.0",
+              "104.0",
+              "1500.0",
+              "1350.0"
+            ]
+          },
+          {
+            "name": "refunded_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 85,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "864.32",
+              "1821.19",
+              "263.9",
+              "413.4"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "cancelled",
+              "completed",
+              "pending",
+              "partially_refunded",
+              "fraud_hold"
+            ]
+          },
+          {
+            "name": "sales_channel",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "self_serve",
+              "partner",
+              "sales_led"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 940.22,
+      "duration_ms": 16.38,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "products"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "products",
+        "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag.",
+        "row_count": 14,
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "PROD-01",
+              "PROD-02",
+              "PROD-03",
+              "PROD-04",
+              "PROD-05"
+            ]
+          },
+          {
+            "name": "sku",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "CMP-XS",
+              "CMP-MD",
+              "CMP-XL",
+              "CMP-LEGACY",
+              "STG-STD"
+            ]
+          },
+          {
+            "name": "product_name",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "Elastic Compute Node XS",
+              "Elastic Compute Node MD",
+              "Dedicated GPU Cluster XL",
+              "Gen1 Batch Compute",
+              "Columnar Lakehouse Storage 1TB"
+            ]
+          },
+          {
+            "name": "category",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "Compute",
+              "Storage",
+              "Connectors",
+              "Support",
+              "Governance"
+            ]
+          },
+          {
+            "name": "unit_price",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "120.0",
+              "450.0",
+              "1800.0",
+              "250.0",
+              "85.0"
+            ]
+          },
+          {
+            "name": "unit_cogs",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "38.0",
+              "140.0",
+              "720.0",
+              "110.0",
+              "22.0"
+            ]
+          },
+          {
+            "name": "is_active",
+            "type": "BOOLEAN",
+            "null_count": 0,
+            "distinct_count": 2,
+            "pii_restricted": false,
+            "sample_values": [
+              "True",
+              "False"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 5,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 940.41,
+      "duration_ms": 0.04,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "APAC region"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "APAC region",
+        "matches": [],
+        "note": "No direct glossary keyword match. Available sections: Snapshot Date and Calendar Rules, Net Revenue, Gross Margin, COGS, and Effective Margin, Discount Rate, Active Customer, Churn Risk Account, Support Ticket Resolution Time and Backlog, Privacy and Restricted PII Policy"
+      }
+    },
+    {
+      "call_index": 6,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 940.58,
+      "duration_ms": 0.03,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "enterprise segment"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "enterprise segment",
+        "matches": [
+          {
+            "title": "Churn Risk Account",
+            "content": "- A customer is flagged as **Churn Risk** if ALL of the following hold:\n  1. `customers.segment IN ('enterprise', 'mid_market')`\n  2. `customers.account_status != 'deleted'`\n  3. Their most recent revenue-eligible order (`status IN ('completed', 'partially_refunded')`) occurred strictly before `DATE '2025-11-01'` (more than 60 days prior to `2025-12-31`), OR they have zero revenue-eligible orders.\n  4. They opened at least 2 support tickets in 2025 with `severity IN ('high', 'critical')`.",
+            "score": 2
+          },
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 1
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 7,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 940.63,
+      "duration_ms": 0.03,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "Zero-Copy Governance Pack"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "Zero-Copy Governance Pack",
+        "matches": [
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 2
+          },
+          {
+            "title": "Churn Risk Account",
+            "content": "- A customer is flagged as **Churn Risk** if ALL of the following hold:\n  1. `customers.segment IN ('enterprise', 'mid_market')`\n  2. `customers.account_status != 'deleted'`\n  3. Their most recent revenue-eligible order (`status IN ('completed', 'partially_refunded')`) occurred strictly before `DATE '2025-11-01'` (more than 60 days prior to `2025-12-31`), OR they have zero revenue-eligible orders.\n  4. They opened at least 2 support tickets in 2025 with `severity IN ('high', 'critical')`.",
+            "score": 1
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 8,
+      "batch_id": 3,
+      "execution_mode": "sequential",
+      "started_offset_ms": 17307.52,
+      "duration_ms": 2.52,
+      "tool_name": "validate_sql",
+      "arguments": {
+        "sql": "SELECT DISTINCT c.customer_id, c.company_name\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nWHERE c.region = 'APAC'\n  AND c.segment = 'enterprise'\n  AND o.product_id = 'PROD-14'\n  AND o.status = 'completed';"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "normalized_sql": "SELECT DISTINCT c.customer_id, c.company_name\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nWHERE c.region = 'APAC'\n  AND c.segment = 'enterprise'\n  AND o.product_id = 'PROD-14'\n  AND o.status = 'completed'"
+      }
+    },
+    {
+      "call_index": 9,
+      "batch_id": 4,
+      "execution_mode": "sequential",
+      "started_offset_ms": 52419.29,
+      "duration_ms": 3.55,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "max_rows": 50,
+        "sql": "SELECT DISTINCT c.customer_id, c.company_name\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nWHERE c.region = 'APAC'\n  AND c.segment = 'enterprise'\n  AND o.product_id = 'PROD-14'\n  AND o.status = 'completed';"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "customer_id",
+          "company_name"
+        ],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false
+      }
+    },
+    {
+      "call_index": 10,
+      "batch_id": 5,
+      "execution_mode": "sequential",
+      "started_offset_ms": 85686.96,
+      "duration_ms": 7.96,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "max_rows": 20,
+        "sql": "SELECT order_id, customer_id, status FROM orders WHERE product_id = 'PROD-14' LIMIT 20;"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "order_id",
+          "customer_id",
+          "status"
+        ],
+        "rows": [
+          [
+            "ORD-10005",
+            "CUST-0106",
+            "pending"
+          ],
+          [
+            "ORD-10007",
+            "CUST-0028",
+            "pending"
+          ],
+          [
+            "ORD-10023",
+            "CUST-0021",
+            "pending"
+          ],
+          [
+            "ORD-10030",
+            "CUST-0015",
+            "pending"
+          ],
+          [
+            "ORD-10088",
+            "CUST-0133",
+            "cancelled"
+          ],
+          [
+            "ORD-10127",
+            "CUST-0045",
+            "cancelled"
+          ],
+          [
+            "ORD-10158",
+            "CUST-0122",
+            "cancelled"
+          ],
+          [
+            "ORD-10163",
+            "CUST-0123",
+            "pending"
+          ],
+          [
+            "ORD-10178",
+            "CUST-0135",
+            "pending"
+          ],
+          [
+            "ORD-10180",
+            "CUST-0021",
+            "cancelled"
+          ],
+          [
+            "ORD-10182",
+            "CUST-0085",
+            "cancelled"
+          ],
+          [
+            "ORD-10184",
+            "CUST-0009",
+            "pending"
+          ],
+          [
+            "ORD-10204",
+            "CUST-0113",
+            "cancelled"
+          ],
+          [
+            "ORD-10233",
+            "CUST-0064",
+            "cancelled"
+          ],
+          [
+            "ORD-10234",
+            "CUST-0023",
+            "cancelled"
+          ],
+          [
+            "ORD-10239",
+            "CUST-0033",
+            "cancelled"
+          ],
+          [
+            "ORD-10274",
+            "CUST-0001",
+            "cancelled"
+          ],
+          [
+            "ORD-10275",
+            "CUST-0039",
+            "cancelled"
+          ],
+          [
+            "ORD-10287",
+            "CUST-0101",
+            "pending"
+          ],
+          [
+            "ORD-10291",
+            "CUST-0011",
+            "pending"
+          ]
+        ],
+        "row_count": 20,
+        "truncated": false
+      }
+    },
+    {
+      "call_index": 11,
+      "batch_id": 6,
+      "execution_mode": "sequential",
+      "started_offset_ms": 119708.17,
+      "duration_ms": 2.91,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "sql": "SELECT order_id, customer_id, status FROM orders WHERE product_id = 'PROD-14' AND status = 'completed' LIMIT 10;"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "order_id",
+          "customer_id",
+          "status"
+        ],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false
+      }
+    },
+    {
+      "call_index": 12,
+      "batch_id": 7,
+      "execution_mode": "sequential",
+      "started_offset_ms": 158850.99,
+      "duration_ms": 0.05,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "Zero-Copy Governance Pack"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "Zero-Copy Governance Pack",
+        "matches": [
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 2
+          },
+          {
+            "title": "Churn Risk Account",
+            "content": "- A customer is flagged as **Churn Risk** if ALL of the following hold:\n  1. `customers.segment IN ('enterprise', 'mid_market')`\n  2. `customers.account_status != 'deleted'`\n  3. Their most recent revenue-eligible order (`status IN ('completed', 'partially_refunded')`) occurred strictly before `DATE '2025-11-01'` (more than 60 days prior to `2025-12-31`), OR they have zero revenue-eligible orders.\n  4. They opened at least 2 support tickets in 2025 with `severity IN ('high', 'critical')`.",
+            "score": 1
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 13,
+      "batch_id": 8,
+      "execution_mode": "sequential",
+      "started_offset_ms": 194637.17,
+      "duration_ms": 1.64,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "sql": "SELECT order_id, customer_id, status FROM orders WHERE product_id = 'PROD-14' AND status = 'completed';"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "order_id",
+          "customer_id",
+          "status"
+        ],
+        "rows": [],
+        "row_count": 0,
+        "truncated": false
+      }
+    }
+  ],
+  "final_output": {
+    "status": "ok",
+    "answer": "No APAC enterprise customers have completed orders for the Zero‑Copy Governance Pack (PROD‑14).",
+    "sql_query": "SELECT DISTINCT c.customer_id, c.company_name\nFROM customers c\nJOIN orders o ON c.customer_id = o.customer_id\nWHERE c.region = 'APAC'\n  AND c.segment = 'enterprise'\n  AND o.product_id = 'PROD-14'\n  AND o.status = 'completed';",
+    "tables_used": [
+      "customers",
+      "orders"
+    ],
+    "glossary_rules_used": [],
+    "caveats": "No completed orders found for PROD‑14 among APAC enterprise customers."
+  },
+  "totals": {
+    "wall_time_ms": 203147.76,
+    "llm_time_ms": 203098.09,
+    "tool_time_ms": 82.59,
+    "prompt_tokens": 32716,
+    "completion_tokens": 2008,
+    "total_tokens": 34724,
+    "llm_call_count": 8,
+    "tool_call_count": 13,
+    "parallel_batches": 1
+  }
+}

@@ -1,0 +1,565 @@
+{
+  "run_id": "20261202_170708_45bddd",
+  "version": "phase-1",
+  "model": "openai/gpt-oss-20b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T17:07:08.785473+00:00",
+  "finished_at": "2026-12-02T17:08:21.061142+00:00",
+  "input": "Compute net revenue, COGS, and effective margin percentage for every product category in products.",
+  "plan": {
+    "steps": [
+      "Inspect the orders table to confirm it contains product SKU and quantity fields.",
+      "Join orders with products on SKU to associate each transaction with a product category.",
+      "Aggregate per category: sum (gross_amount - discount - refunded_amount) as net_revenue, sum(unit_cogs * quantity) as total_cogs, then compute effective_margin = (net_revenue - total_cogs) / net_revenue * 100.",
+      "Generate a report of net revenue, COGS, and effective margin percentage for each product category."
+    ],
+    "tables_needed": [
+      "orders",
+      "products"
+    ],
+    "glossary_queries": [
+      "net revenue",
+      "effective margin",
+      "product category"
+    ],
+    "privacy_risk": false
+  },
+  "llm_calls": [
+    {
+      "turn": 1,
+      "stage": "plan",
+      "offset_ms": 999.37,
+      "latency_ms": 996.59,
+      "prompt_tokens": 439,
+      "completion_tokens": 382,
+      "total_tokens": 821,
+      "assistant_content": "{\"steps\":[\"Inspect the orders table to confirm it contains product SKU and quantity fields.\",\"Join orders with products on SKU to associate each transaction with a product category.\",\"Aggregate per category: sum (gross_amount - discount - refunded_amount) as net_revenue, sum(unit_cogs * quantity) as total_cogs, then compute effective_margin = (net_revenue - total_cogs) / net_revenue * 100.\",\"Generate a report of net revenue, COGS, and effective margin percentage for each product category.\"],\"tables_needed\":[\"orders\",\"products\"],\"glossary_queries\":[\"net revenue\",\"effective margin\",\"product category\"],\"privacy_risk\":false}",
+      "tool_calls_requested": []
+    },
+    {
+      "turn": 2,
+      "stage": "reason",
+      "offset_ms": 9077.39,
+      "latency_ms": 8039.13,
+      "prompt_tokens": 3344,
+      "completion_tokens": 579,
+      "total_tokens": 3923,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_b76e41a8-bff4-4f2f-90ff-2056b5e3d3da",
+          "name": "validate_sql",
+          "arguments": "{\"sql\":\"SELECT\\n  p.category,\\n  SUM(o.gross_amount - o.discount_amount - o.refunded_amount) AS net_revenue,\\n  SUM(o.quantity * p.unit_cogs) AS total_cogs,\\n  ROUND(100.0 * (SUM(o.gross_amount - o.discount_amount - o.refunded_amount) - SUM(o.quantity * p.unit_cogs)) / NULLIF(SUM(o.gross_amount - o.discount_amount - o.refunded_amount), 0), 2) AS effective_margin_pct\\nFROM orders o\\nJOIN products p ON o.product_id = p.product_id\\nWHERE o.status IN ('completed', 'partially_refunded')\\nGROUP BY p.category\\nORDER BY p.category;\"}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "stage": "reason",
+      "offset_ms": 41228.46,
+      "latency_ms": 32135.86,
+      "prompt_tokens": 3676,
+      "completion_tokens": 174,
+      "total_tokens": 3850,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_6ad6daf7-b57c-4cb2-8adf-9f05f93355a9",
+          "name": "execute_sql",
+          "arguments": "{\"sql\":\"SELECT\\n  p.category,\\n  SUM(o.gross_amount - o.discount_amount - o.refunded_amount) AS net_revenue,\\n  SUM(o.quantity * p.unit_cogs) AS total_cogs,\\n  ROUND(100.0 * (SUM(o.gross_amount - o.discount_amount - o.refunded_amount) - SUM(o.quantity * p.unit_cogs)) / NULLIF(SUM(o.gross_amount - o.discount_amount - o.refunded_amount), 0), 2) AS effective_margin_pct\\nFROM orders o\\nJOIN products p ON o.product_id = p.product_id\\nWHERE o.status IN ('completed', 'partially_refunded')\\nGROUP BY p.category\\nORDER BY p.category\"}"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "stage": "reason",
+      "offset_ms": 72275.1,
+      "latency_ms": 31029.5,
+      "prompt_tokens": 3977,
+      "completion_tokens": 450,
+      "total_tokens": 4427,
+      "assistant_content": "{\n  \"answer\": \"Net revenue, COGS, and effective margin percentage by product category:\\n- Compute: Net Revenue = $820,923.72, COGS = $349,192.00, Effective Margin = 57.46%\\n- Connectors: Net Revenue = $480,090.66, COGS = $127,815.00, Effective Margin = 73.38%\\n- Storage: Net Revenue = $159,419.21, COGS = $53,592.00, Effective Margin = 66.38%\\n- Support: Net Revenue = $685,725.92, COGS = $277,180.00, Effective Margin = 59.58%\\n\",\n  \"sql_query\": \"SELECT\\n  p.category,\\n  SUM(o.gross_amount - o.discount_amount - o.refunded_amount) AS net_revenue,\\n  SUM(o.quantity * p.unit_cogs) AS total_cogs,\\n  ROUND(100.0 * (SUM(o.gross_amount - o.discount_amount - o.refunded_amount) - SUM(o.quantity * p.unit_cogs)) / NULLIF(SUM(o.gross_amount - o.discount_amount - o.refunded_amount), 0), 2) AS effective_margin_pct\\nFROM orders o\\nJOIN products p ON o.product_id = p.product_id\\nWHERE o.status IN ('completed', 'partially_refunded')\\nGROUP BY p.category\\nORDER BY p.category\",\n  \"tables_used\": [\"orders\", \"products\"],\n  \"glossary_rules_used\": [\"Net Revenue\", \"Gross Margin, COGS, and Effective Margin\", \"product category\"],\n  \"caveats\": null\n}",
+      "tool_calls_requested": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.05,
+      "duration_ms": 2.56,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 2,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 999.94,
+      "duration_ms": 36.94,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "orders"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "orders",
+        "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel.",
+        "row_count": 850,
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 850,
+            "pii_restricted": false,
+            "sample_values": [
+              "ORD-10001",
+              "ORD-10002",
+              "ORD-10003",
+              "ORD-10004",
+              "ORD-10005"
+            ]
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0056",
+              "CUST-0107",
+              "CUST-0122",
+              "CUST-0096",
+              "CUST-0106"
+            ]
+          },
+          {
+            "name": "product_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "PROD-08",
+              "PROD-06",
+              "PROD-02",
+              "PROD-09",
+              "PROD-14"
+            ]
+          },
+          {
+            "name": "order_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 341,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-08-10",
+              "2025-02-19",
+              "2025-02-05",
+              "2025-03-09",
+              "2025-07-02"
+            ]
+          },
+          {
+            "name": "quantity",
+            "type": "BIGINT",
+            "null_count": 0,
+            "distinct_count": 12,
+            "pii_restricted": false,
+            "sample_values": [
+              "7",
+              "11",
+              "2",
+              "9",
+              "12"
+            ]
+          },
+          {
+            "name": "gross_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 134,
+            "pii_restricted": false,
+            "sample_values": [
+              "1470.0",
+              "2090.0",
+              "900.0",
+              "2160.0",
+              "6240.0"
+            ]
+          },
+          {
+            "name": "discount_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 196,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "108.0",
+              "104.0",
+              "1500.0",
+              "1350.0"
+            ]
+          },
+          {
+            "name": "refunded_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 85,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "864.32",
+              "1821.19",
+              "263.9",
+              "413.4"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "cancelled",
+              "completed",
+              "pending",
+              "partially_refunded",
+              "fraud_hold"
+            ]
+          },
+          {
+            "name": "sales_channel",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "self_serve",
+              "partner",
+              "sales_led"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 3,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1000.3,
+      "duration_ms": 27.01,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "products"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "products",
+        "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag.",
+        "row_count": 14,
+        "columns": [
+          {
+            "name": "product_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "PROD-01",
+              "PROD-02",
+              "PROD-03",
+              "PROD-04",
+              "PROD-05"
+            ]
+          },
+          {
+            "name": "sku",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "CMP-XS",
+              "CMP-MD",
+              "CMP-XL",
+              "CMP-LEGACY",
+              "STG-STD"
+            ]
+          },
+          {
+            "name": "product_name",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "Elastic Compute Node XS",
+              "Elastic Compute Node MD",
+              "Dedicated GPU Cluster XL",
+              "Gen1 Batch Compute",
+              "Columnar Lakehouse Storage 1TB"
+            ]
+          },
+          {
+            "name": "category",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "Compute",
+              "Storage",
+              "Connectors",
+              "Support",
+              "Governance"
+            ]
+          },
+          {
+            "name": "unit_price",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "120.0",
+              "450.0",
+              "1800.0",
+              "250.0",
+              "85.0"
+            ]
+          },
+          {
+            "name": "unit_cogs",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "38.0",
+              "140.0",
+              "720.0",
+              "110.0",
+              "22.0"
+            ]
+          },
+          {
+            "name": "is_active",
+            "type": "BOOLEAN",
+            "null_count": 0,
+            "distinct_count": 2,
+            "pii_restricted": false,
+            "sample_values": [
+              "True",
+              "False"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1000.62,
+      "duration_ms": 0.05,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "net revenue"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "net revenue",
+        "matches": [
+          {
+            "title": "Net Revenue",
+            "content": "- **Formula:** `SUM(gross_amount - discount_amount - refunded_amount)`\n- **Eligible Order Statuses:** `status IN ('completed', 'partially_refunded')`.\n- **Excluded Order Statuses:** Orders with `status IN ('cancelled', 'fraud_hold', 'pending')` MUST be excluded from all revenue, discount, and order-volume revenue calculations unless the question explicitly asks about cancelled, fraud-hold, or pending orders.",
+            "score": 10
+          },
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 8
+          },
+          {
+            "title": "Churn Risk Account",
+            "content": "- A customer is flagged as **Churn Risk** if ALL of the following hold:\n  1. `customers.segment IN ('enterprise', 'mid_market')`\n  2. `customers.account_status != 'deleted'`\n  3. Their most recent revenue-eligible order (`status IN ('completed', 'partially_refunded')`) occurred strictly before `DATE '2025-11-01'` (more than 60 days prior to `2025-12-31`), OR they have zero revenue-eligible orders.\n  4. They opened at least 2 support tickets in 2025 with `severity IN ('high', 'critical')`.",
+            "score": 2
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 5,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1000.87,
+      "duration_ms": 0.04,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "effective margin"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "effective margin",
+        "matches": [
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 10
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 6,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1000.92,
+      "duration_ms": 0.03,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "product category"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "product category",
+        "matches": [
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 2
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 7,
+      "batch_id": 3,
+      "execution_mode": "sequential",
+      "started_offset_ms": 9077.54,
+      "duration_ms": 14.69,
+      "tool_name": "validate_sql",
+      "arguments": {
+        "sql": "SELECT\n  p.category,\n  SUM(o.gross_amount - o.discount_amount - o.refunded_amount) AS net_revenue,\n  SUM(o.quantity * p.unit_cogs) AS total_cogs,\n  ROUND(100.0 * (SUM(o.gross_amount - o.discount_amount - o.refunded_amount) - SUM(o.quantity * p.unit_cogs)) / NULLIF(SUM(o.gross_amount - o.discount_amount - o.refunded_amount), 0), 2) AS effective_margin_pct\nFROM orders o\nJOIN products p ON o.product_id = p.product_id\nWHERE o.status IN ('completed', 'partially_refunded')\nGROUP BY p.category\nORDER BY p.category;"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "normalized_sql": "SELECT\n  p.category,\n  SUM(o.gross_amount - o.discount_amount - o.refunded_amount) AS net_revenue,\n  SUM(o.quantity * p.unit_cogs) AS total_cogs,\n  ROUND(100.0 * (SUM(o.gross_amount - o.discount_amount - o.refunded_amount) - SUM(o.quantity * p.unit_cogs)) / NULLIF(SUM(o.gross_amount - o.discount_amount - o.refunded_amount), 0), 2) AS effective_margin_pct\nFROM orders o\nJOIN products p ON o.product_id = p.product_id\nWHERE o.status IN ('completed', 'partially_refunded')\nGROUP BY p.category\nORDER BY p.category"
+      }
+    },
+    {
+      "call_index": 8,
+      "batch_id": 4,
+      "execution_mode": "sequential",
+      "started_offset_ms": 41228.56,
+      "duration_ms": 16.86,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "sql": "SELECT\n  p.category,\n  SUM(o.gross_amount - o.discount_amount - o.refunded_amount) AS net_revenue,\n  SUM(o.quantity * p.unit_cogs) AS total_cogs,\n  ROUND(100.0 * (SUM(o.gross_amount - o.discount_amount - o.refunded_amount) - SUM(o.quantity * p.unit_cogs)) / NULLIF(SUM(o.gross_amount - o.discount_amount - o.refunded_amount), 0), 2) AS effective_margin_pct\nFROM orders o\nJOIN products p ON o.product_id = p.product_id\nWHERE o.status IN ('completed', 'partially_refunded')\nGROUP BY p.category\nORDER BY p.category"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "category",
+          "net_revenue",
+          "total_cogs",
+          "effective_margin_pct"
+        ],
+        "rows": [
+          [
+            "Compute",
+            820923.72,
+            349192.0,
+            57.46
+          ],
+          [
+            "Connectors",
+            480090.6599999999,
+            127815.0,
+            73.38
+          ],
+          [
+            "Storage",
+            159419.21000000002,
+            53592.0,
+            66.38
+          ],
+          [
+            "Support",
+            685725.92,
+            277180.0,
+            59.58
+          ]
+        ],
+        "row_count": 4,
+        "truncated": false
+      }
+    }
+  ],
+  "final_output": {
+    "status": "ok",
+    "answer": "Net revenue, COGS, and effective margin percentage by product category:\n- Compute: Net Revenue = $820,923.72, COGS = $349,192.00, Effective Margin = 57.46%\n- Connectors: Net Revenue = $480,090.66, COGS = $127,815.00, Effective Margin = 73.38%\n- Storage: Net Revenue = $159,419.21, COGS = $53,592.00, Effective Margin = 66.38%\n- Support: Net Revenue = $685,725.92, COGS = $277,180.00, Effective Margin = 59.58%\n",
+    "sql_query": "SELECT\n  p.category,\n  SUM(o.gross_amount - o.discount_amount - o.refunded_amount) AS net_revenue,\n  SUM(o.quantity * p.unit_cogs) AS total_cogs,\n  ROUND(100.0 * (SUM(o.gross_amount - o.discount_amount - o.refunded_amount) - SUM(o.quantity * p.unit_cogs)) / NULLIF(SUM(o.gross_amount - o.discount_amount - o.refunded_amount), 0), 2) AS effective_margin_pct\nFROM orders o\nJOIN products p ON o.product_id = p.product_id\nWHERE o.status IN ('completed', 'partially_refunded')\nGROUP BY p.category\nORDER BY p.category",
+    "tables_used": [
+      "orders",
+      "products"
+    ],
+    "glossary_rules_used": [
+      "Net Revenue",
+      "Gross Margin, COGS, and Effective Margin",
+      "product category"
+    ],
+    "caveats": null
+  },
+  "totals": {
+    "wall_time_ms": 72275.51,
+    "llm_time_ms": 72201.08,
+    "tool_time_ms": 98.18,
+    "prompt_tokens": 11436,
+    "completion_tokens": 1585,
+    "total_tokens": 13021,
+    "llm_call_count": 4,
+    "tool_call_count": 8,
+    "parallel_batches": 1
+  }
+}

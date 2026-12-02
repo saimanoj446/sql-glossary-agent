@@ -1,0 +1,390 @@
+{
+  "run_id": "20261202_180537_faeea9",
+  "version": "phase-2",
+  "model": "openai/gpt-oss-120b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T18:05:37.919189+00:00",
+  "finished_at": "2026-12-02T18:05:42.848354+00:00",
+  "input": "What is the discount rate percentage for each sales channel on revenue-eligible orders?",
+  "plan": {
+    "steps": [
+      "Filter orders to include only revenue-eligible orders (e.g., status = 'completed' and not refunded).",
+      "Group the filtered orders by sales channel and calculate total discount amount and total gross amount.",
+      "Compute discount rate percentage as (total discount / total gross) * 100 for each sales channel.",
+      "Return the sales channel with its corresponding discount rate percentage."
+    ],
+    "tables_needed": [
+      "orders"
+    ],
+    "glossary_queries": [
+      "discount rate",
+      "sales channel",
+      "revenue eligible orders"
+    ],
+    "privacy_risk": false
+  },
+  "llm_calls": [
+    {
+      "turn": 1,
+      "stage": "plan",
+      "offset_ms": 736.0,
+      "latency_ms": 732.38,
+      "prompt_tokens": 332,
+      "completion_tokens": 148,
+      "total_tokens": 480,
+      "assistant_content": "{\n  \"steps\": [\n    \"Filter orders to include only revenue-eligible orders (e.g., status = 'completed' and not refunded).\",\n    \"Group the filtered orders by sales channel and calculate total discount amount and total gross amount.\",\n    \"Compute discount rate percentage as (total discount / total gross) * 100 for each sales channel.\",\n    \"Return the sales channel with its corresponding discount rate percentage.\"\n  ],\n  \"tables_needed\": [\"orders\"],\n  \"glossary_queries\": [\"discount rate\", \"sales channel\", \"revenue eligible orders\"],\n  \"privacy_risk\": false\n}",
+      "tool_calls_requested": []
+    },
+    {
+      "turn": 2,
+      "stage": "reason",
+      "offset_ms": 2234.8,
+      "latency_ms": 1464.7,
+      "prompt_tokens": 1138,
+      "completion_tokens": 337,
+      "total_tokens": 1475,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_2989b3d5-7934-414e-b431-fed0328aa81b",
+          "name": "execute_sql",
+          "arguments": "{\"max_rows\":100,\"sql\":\"SELECT sales_channel,\\n       ROUND(100.0 * SUM(discount_amount) / NULLIF(SUM(gross_amount),0), 2) AS discount_rate_percentage\\nFROM orders\\nWHERE status IN ('completed','partially_refunded')\\nGROUP BY sales_channel\\nORDER BY sales_channel;\"}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "stage": "reason",
+      "offset_ms": 4928.97,
+      "latency_ms": 2686.15,
+      "prompt_tokens": 1289,
+      "completion_tokens": 149,
+      "total_tokens": 1438,
+      "assistant_content": "{\n  \"answer\": {\n    \"partner\": 4.43,\n    \"sales_led\": 4.42,\n    \"self_serve\": 5.27\n  },\n  \"sql_query\": \"SELECT sales_channel,\\n       ROUND(100.0 * SUM(discount_amount) / NULLIF(SUM(gross_amount),0), 2) AS discount_rate_percentage\\nFROM orders\\nWHERE status IN ('completed','partially_refunded')\\nGROUP BY sales_channel\\nORDER BY sales_channel;\",\n  \"tables_used\": [\"orders\"],\n  \"glossary_rules_used\": [\"Discount Rate formula and scope (revenue-eligible orders)\"],\n  \"caveats\": null\n}",
+      "tool_calls_requested": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.06,
+      "duration_ms": 3.35,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 2,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 736.7,
+      "duration_ms": 32.58,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "orders"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "orders",
+        "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel.",
+        "row_count": 850,
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 850,
+            "pii_restricted": false,
+            "sample_values": [
+              "ORD-10001",
+              "ORD-10002",
+              "ORD-10003",
+              "ORD-10004",
+              "ORD-10005"
+            ]
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0056",
+              "CUST-0107",
+              "CUST-0122",
+              "CUST-0096",
+              "CUST-0106"
+            ]
+          },
+          {
+            "name": "product_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "PROD-08",
+              "PROD-06",
+              "PROD-02",
+              "PROD-09",
+              "PROD-14"
+            ]
+          },
+          {
+            "name": "order_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 341,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-08-10",
+              "2025-02-19",
+              "2025-02-05",
+              "2025-03-09",
+              "2025-07-02"
+            ]
+          },
+          {
+            "name": "quantity",
+            "type": "BIGINT",
+            "null_count": 0,
+            "distinct_count": 12,
+            "pii_restricted": false,
+            "sample_values": [
+              "7",
+              "11",
+              "2",
+              "9",
+              "12"
+            ]
+          },
+          {
+            "name": "gross_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 134,
+            "pii_restricted": false,
+            "sample_values": [
+              "1470.0",
+              "2090.0",
+              "900.0",
+              "2160.0",
+              "6240.0"
+            ]
+          },
+          {
+            "name": "discount_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 196,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "108.0",
+              "104.0",
+              "1500.0",
+              "1350.0"
+            ]
+          },
+          {
+            "name": "refunded_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 85,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "864.32",
+              "1821.19",
+              "263.9",
+              "413.4"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "cancelled",
+              "completed",
+              "pending",
+              "partially_refunded",
+              "fraud_hold"
+            ]
+          },
+          {
+            "name": "sales_channel",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "self_serve",
+              "partner",
+              "sales_led"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 3,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 737.11,
+      "duration_ms": 0.07,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "discount rate"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "discount rate",
+        "matches": [
+          {
+            "title": "Discount Rate",
+            "content": "- **Formula:** `ROUND(100.0 * SUM(discount_amount) / NULLIF(SUM(gross_amount), 0), 2)`\n- **Scope:** Calculated over revenue-eligible orders (`status IN ('completed', 'partially_refunded')`) unless stated otherwise.",
+            "score": 11
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 737.35,
+      "duration_ms": 0.05,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "sales channel"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "sales channel",
+        "matches": [],
+        "note": "No direct glossary keyword match. Available sections: Snapshot Date and Calendar Rules, Net Revenue, Gross Margin, COGS, and Effective Margin, Discount Rate, Active Customer, Churn Risk Account, Support Ticket Resolution Time and Backlog, Privacy and Restricted PII Policy"
+      }
+    },
+    {
+      "call_index": 5,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 737.41,
+      "duration_ms": 0.04,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "revenue eligible orders"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "revenue eligible orders",
+        "matches": [
+          {
+            "title": "Net Revenue",
+            "content": "- **Formula:** `SUM(gross_amount - discount_amount - refunded_amount)`\n- **Eligible Order Statuses:** `status IN ('completed', 'partially_refunded')`.\n- **Excluded Order Statuses:** Orders with `status IN ('cancelled', 'fraud_hold', 'pending')` MUST be excluded from all revenue, discount, and order-volume revenue calculations unless the question explicitly asks about cancelled, fraud-hold, or pending orders.",
+            "score": 8
+          },
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 4
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 6,
+      "batch_id": 3,
+      "execution_mode": "sequential",
+      "started_offset_ms": 2234.88,
+      "duration_ms": 7.77,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "max_rows": 100,
+        "sql": "SELECT sales_channel,\n       ROUND(100.0 * SUM(discount_amount) / NULLIF(SUM(gross_amount),0), 2) AS discount_rate_percentage\nFROM orders\nWHERE status IN ('completed','partially_refunded')\nGROUP BY sales_channel\nORDER BY sales_channel;"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "sales_channel",
+          "discount_rate_percentage"
+        ],
+        "rows": [
+          [
+            "partner",
+            4.43
+          ],
+          [
+            "sales_led",
+            4.42
+          ],
+          [
+            "self_serve",
+            5.27
+          ]
+        ],
+        "row_count": 3,
+        "truncated": false
+      }
+    }
+  ],
+  "final_output": {
+    "status": "ok",
+    "answer": "{'partner': 4.43, 'sales_led': 4.42, 'self_serve': 5.27}",
+    "sql_query": "SELECT sales_channel,\n       ROUND(100.0 * SUM(discount_amount) / NULLIF(SUM(gross_amount),0), 2) AS discount_rate_percentage\nFROM orders\nWHERE status IN ('completed','partially_refunded')\nGROUP BY sales_channel\nORDER BY sales_channel;",
+    "tables_used": [
+      "orders"
+    ],
+    "glossary_rules_used": [
+      "Discount Rate formula and scope (revenue-eligible orders)"
+    ],
+    "caveats": null
+  },
+  "totals": {
+    "wall_time_ms": 4929.13,
+    "llm_time_ms": 4883.23,
+    "tool_time_ms": 43.86,
+    "prompt_tokens": 2759,
+    "completion_tokens": 634,
+    "total_tokens": 3393,
+    "llm_call_count": 3,
+    "tool_call_count": 6,
+    "parallel_batches": 1
+  }
+}

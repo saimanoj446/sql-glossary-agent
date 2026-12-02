@@ -1,0 +1,352 @@
+{
+  "run_id": "20261202_173202_d08718",
+  "version": "phase-1",
+  "model": "openai/gpt-oss-20b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T17:32:02.929199+00:00",
+  "finished_at": "2026-12-02T17:32:18.532215+00:00",
+  "input": "List every completed order_id, order_date, and gross_amount in 2025 ordered by order_date descending.",
+  "plan": {
+    "steps": [
+      "Identify completed orders in 2025",
+      "Select order_id, order_date, gross_amount",
+      "Order results by order_date descending",
+      "Return the list"
+    ],
+    "tables_needed": [
+      "orders"
+    ],
+    "glossary_queries": [
+      "completed orders",
+      "order date",
+      "gross amount"
+    ],
+    "privacy_risk": false
+  },
+  "llm_calls": [
+    {
+      "turn": 1,
+      "stage": "plan",
+      "offset_ms": 827.31,
+      "latency_ms": 825.3,
+      "prompt_tokens": 442,
+      "completion_tokens": 232,
+      "total_tokens": 674,
+      "assistant_content": "{\"steps\":[\"Identify completed orders in 2025\",\"Select order_id, order_date, gross_amount\",\"Order results by order_date descending\",\"Return the list\"],\"tables_needed\":[\"orders\"],\"glossary_queries\":[\"completed orders\",\"order date\",\"gross amount\"],\"privacy_risk\":false}",
+      "tool_calls_requested": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.03,
+      "duration_ms": 1.86,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 2,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 827.73,
+      "duration_ms": 23.62,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "orders"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "orders",
+        "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel.",
+        "row_count": 850,
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 850,
+            "pii_restricted": false,
+            "sample_values": [
+              "ORD-10001",
+              "ORD-10002",
+              "ORD-10003",
+              "ORD-10004",
+              "ORD-10005"
+            ]
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0056",
+              "CUST-0107",
+              "CUST-0122",
+              "CUST-0096",
+              "CUST-0106"
+            ]
+          },
+          {
+            "name": "product_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "PROD-08",
+              "PROD-06",
+              "PROD-02",
+              "PROD-09",
+              "PROD-14"
+            ]
+          },
+          {
+            "name": "order_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 341,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-08-10",
+              "2025-02-19",
+              "2025-02-05",
+              "2025-03-09",
+              "2025-07-02"
+            ]
+          },
+          {
+            "name": "quantity",
+            "type": "BIGINT",
+            "null_count": 0,
+            "distinct_count": 12,
+            "pii_restricted": false,
+            "sample_values": [
+              "7",
+              "11",
+              "2",
+              "9",
+              "12"
+            ]
+          },
+          {
+            "name": "gross_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 134,
+            "pii_restricted": false,
+            "sample_values": [
+              "1470.0",
+              "2090.0",
+              "900.0",
+              "2160.0",
+              "6240.0"
+            ]
+          },
+          {
+            "name": "discount_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 196,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "108.0",
+              "104.0",
+              "1500.0",
+              "1350.0"
+            ]
+          },
+          {
+            "name": "refunded_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 85,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "864.32",
+              "1821.19",
+              "263.9",
+              "413.4"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "cancelled",
+              "completed",
+              "pending",
+              "partially_refunded",
+              "fraud_hold"
+            ]
+          },
+          {
+            "name": "sales_channel",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "self_serve",
+              "partner",
+              "sales_led"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 3,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 828.0,
+      "duration_ms": 0.04,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "completed orders"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "completed orders",
+        "matches": [
+          {
+            "title": "Net Revenue",
+            "content": "- **Formula:** `SUM(gross_amount - discount_amount - refunded_amount)`\n- **Eligible Order Statuses:** `status IN ('completed', 'partially_refunded')`.\n- **Excluded Order Statuses:** Orders with `status IN ('cancelled', 'fraud_hold', 'pending')` MUST be excluded from all revenue, discount, and order-volume revenue calculations unless the question explicitly asks about cancelled, fraud-hold, or pending orders.",
+            "score": 3
+          },
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 2
+          },
+          {
+            "title": "Discount Rate",
+            "content": "- **Formula:** `ROUND(100.0 * SUM(discount_amount) / NULLIF(SUM(gross_amount), 0), 2)`\n- **Scope:** Calculated over revenue-eligible orders (`status IN ('completed', 'partially_refunded')`) unless stated otherwise.",
+            "score": 2
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 828.15,
+      "duration_ms": 0.02,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "order date"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "order date",
+        "matches": [
+          {
+            "title": "Snapshot Date and Calendar Rules",
+            "content": "- **Dataset Snapshot Date (\"today\" / \"current date\"):** `2025-12-31`.\n- Never use SQL `CURRENT_DATE` or `NOW()` in analytics queries; always anchor relative windows (e.g., \"last 90 days\", \"last 60 days\", \"this quarter\") to `DATE '2025-12-31'`.\n- **Fiscal Quarters:** Calendar quarters in 2025:\n  - `Q1`: `2025-01-01` to `2025-03-31`\n  - `Q2`: `2025-04-01` to `2025-06-30`\n  - `Q3`: `2025-07-01` to `2025-09-30`\n  - `Q4`: `2025-10-01` to `2025-12-31`",
+            "score": 8
+          },
+          {
+            "title": "Active Customer",
+            "content": "- A customer is considered **Active** if:\n  1. `customers.account_status = 'active'`, AND\n  2. They placed at least 1 order with `orders.status = 'completed'` within the 90-day window ending on `2025-12-31` (`order_date BETWEEN DATE '2025-10-02' AND DATE '2025-12-31'`).",
+            "score": 6
+          },
+          {
+            "title": "Net Revenue",
+            "content": "- **Formula:** `SUM(gross_amount - discount_amount - refunded_amount)`\n- **Eligible Order Statuses:** `status IN ('completed', 'partially_refunded')`.\n- **Excluded Order Statuses:** Orders with `status IN ('cancelled', 'fraud_hold', 'pending')` MUST be excluded from all revenue, discount, and order-volume revenue calculations unless the question explicitly asks about cancelled, fraud-hold, or pending orders.",
+            "score": 5
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 5,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 828.18,
+      "duration_ms": 0.01,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "gross amount"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "gross amount",
+        "matches": [
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 5
+          },
+          {
+            "title": "Net Revenue",
+            "content": "- **Formula:** `SUM(gross_amount - discount_amount - refunded_amount)`\n- **Eligible Order Statuses:** `status IN ('completed', 'partially_refunded')`.\n- **Excluded Order Statuses:** Orders with `status IN ('cancelled', 'fraud_hold', 'pending')` MUST be excluded from all revenue, discount, and order-volume revenue calculations unless the question explicitly asks about cancelled, fraud-hold, or pending orders.",
+            "score": 4
+          },
+          {
+            "title": "Discount Rate",
+            "content": "- **Formula:** `ROUND(100.0 * SUM(discount_amount) / NULLIF(SUM(gross_amount), 0), 2)`\n- **Scope:** Calculated over revenue-eligible orders (`status IN ('completed', 'partially_refunded')`) unless stated otherwise.",
+            "score": 3
+          }
+        ]
+      }
+    }
+  ],
+  "final_output": {
+    "status": "error",
+    "answer": "Agent failed: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01jx2b8j75e9a8t40bxkscthtz` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198883, Requested 3884. Please try again in 19m55.344s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+    "sql_query": null,
+    "tables_used": [],
+    "glossary_rules_used": [],
+    "caveats": "RateLimitError"
+  },
+  "totals": {
+    "wall_time_ms": 15603.37,
+    "llm_time_ms": 825.3,
+    "tool_time_ms": 25.55,
+    "prompt_tokens": 442,
+    "completion_tokens": 232,
+    "total_tokens": 674,
+    "llm_call_count": 1,
+    "tool_call_count": 5,
+    "parallel_batches": 1
+  }
+}

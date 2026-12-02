@@ -1,0 +1,387 @@
+{
+  "run_id": "20261202_180813_c9f541",
+  "version": "phase-2",
+  "model": "openai/gpt-oss-120b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T18:08:13.450936+00:00",
+  "finished_at": "2026-12-02T18:08:17.951150+00:00",
+  "input": "How many cancelled and fraud_hold orders occurred in 2025 and what was their combined gross amount?",
+  "plan": {
+    "steps": [
+      "Filter the orders table for records with order_date in 2025 and status equal to 'cancelled' or 'fraud_hold'.",
+      "Count the number of filtered orders and sum their gross_amount.",
+      "Return the count and combined gross amount."
+    ],
+    "tables_needed": [
+      "orders"
+    ],
+    "glossary_queries": [
+      "order status definitions",
+      "gross amount meaning",
+      "fraud hold policy"
+    ],
+    "privacy_risk": false
+  },
+  "llm_calls": [
+    {
+      "turn": 1,
+      "stage": "plan",
+      "offset_ms": 1088.07,
+      "latency_ms": 1085.9,
+      "prompt_tokens": 336,
+      "completion_tokens": 126,
+      "total_tokens": 462,
+      "assistant_content": "{\n  \"steps\": [\n    \"Filter the orders table for records with order_date in 2025 and status equal to 'cancelled' or 'fraud_hold'.\",\n    \"Count the number of filtered orders and sum their gross_amount.\",\n    \"Return the count and combined gross amount.\"\n  ],\n  \"tables_needed\": [\"orders\"],\n  \"glossary_queries\": [\"order status definitions\", \"gross amount meaning\", \"fraud hold policy\"],\n  \"privacy_risk\": false\n}",
+      "tool_calls_requested": []
+    },
+    {
+      "turn": 2,
+      "stage": "reason",
+      "offset_ms": 2292.51,
+      "latency_ms": 1173.35,
+      "prompt_tokens": 1150,
+      "completion_tokens": 306,
+      "total_tokens": 1456,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_6584f994-0394-4d39-a595-787177236ec6",
+          "name": "execute_sql",
+          "arguments": "{\"max_rows\":1,\"sql\":\"SELECT COUNT(*) AS order_count, SUM(gross_amount) AS total_gross_amount\\nFROM orders\\nWHERE status IN ('cancelled','fraud_hold')\\n  AND order_date \\u003e= DATE '2025-01-01' AND order_date \\u003c= DATE '2025-12-31';\"}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "stage": "reason",
+      "offset_ms": 4499.93,
+      "latency_ms": 1147.33,
+      "prompt_tokens": 1291,
+      "completion_tokens": 318,
+      "total_tokens": 1609,
+      "assistant_content": "{\n  \"answer\": \"In 2025 there were **145** orders with a status of *cancelled* or *fraud_hold*, and their combined gross amount was **$646,335.00**.\",\n  \"sql_query\": \"SELECT COUNT(*) AS order_count, SUM(gross_amount) AS total_gross_amount\\nFROM orders\\nWHERE status IN ('cancelled','fraud_hold')\\n  AND order_date >= DATE '2025-01-01' AND order_date <= DATE '2025-12-31';\",\n  \"tables_used\": [\"orders\"],\n  \"glossary_rules_used\": [\n    \"Orders with status 'cancelled' or 'fraud_hold' are normally excluded from revenue calculations, but the question explicitly asks for them, so we include them.\",\n    \"Snapshot Date rule (2025-12-31) is respected by limiting order_date to the 2025 calendar year.\"\n  ],\n  \"caveats\": null\n}",
+      "tool_calls_requested": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.03,
+      "duration_ms": 2.04,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 2,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1088.57,
+      "duration_ms": 29.79,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "orders"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "orders",
+        "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel.",
+        "row_count": 850,
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 850,
+            "pii_restricted": false,
+            "sample_values": [
+              "ORD-10001",
+              "ORD-10002",
+              "ORD-10003",
+              "ORD-10004",
+              "ORD-10005"
+            ]
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0056",
+              "CUST-0107",
+              "CUST-0122",
+              "CUST-0096",
+              "CUST-0106"
+            ]
+          },
+          {
+            "name": "product_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "PROD-08",
+              "PROD-06",
+              "PROD-02",
+              "PROD-09",
+              "PROD-14"
+            ]
+          },
+          {
+            "name": "order_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 341,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-08-10",
+              "2025-02-19",
+              "2025-02-05",
+              "2025-03-09",
+              "2025-07-02"
+            ]
+          },
+          {
+            "name": "quantity",
+            "type": "BIGINT",
+            "null_count": 0,
+            "distinct_count": 12,
+            "pii_restricted": false,
+            "sample_values": [
+              "7",
+              "11",
+              "2",
+              "9",
+              "12"
+            ]
+          },
+          {
+            "name": "gross_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 134,
+            "pii_restricted": false,
+            "sample_values": [
+              "1470.0",
+              "2090.0",
+              "900.0",
+              "2160.0",
+              "6240.0"
+            ]
+          },
+          {
+            "name": "discount_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 196,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "108.0",
+              "104.0",
+              "1500.0",
+              "1350.0"
+            ]
+          },
+          {
+            "name": "refunded_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 85,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "864.32",
+              "1821.19",
+              "263.9",
+              "413.4"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "cancelled",
+              "completed",
+              "pending",
+              "partially_refunded",
+              "fraud_hold"
+            ]
+          },
+          {
+            "name": "sales_channel",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "self_serve",
+              "partner",
+              "sales_led"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 3,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1088.92,
+      "duration_ms": 0.06,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "order status definitions"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "order status definitions",
+        "matches": [
+          {
+            "title": "Net Revenue",
+            "content": "- **Formula:** `SUM(gross_amount - discount_amount - refunded_amount)`\n- **Eligible Order Statuses:** `status IN ('completed', 'partially_refunded')`.\n- **Excluded Order Statuses:** Orders with `status IN ('cancelled', 'fraud_hold', 'pending')` MUST be excluded from all revenue, discount, and order-volume revenue calculations unless the question explicitly asks about cancelled, fraud-hold, or pending orders.",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1089.12,
+      "duration_ms": 0.05,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "gross amount meaning"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "gross amount meaning",
+        "matches": [
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 6
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 5,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1089.18,
+      "duration_ms": 0.04,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "fraud hold policy"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "fraud hold policy",
+        "matches": [
+          {
+            "title": "Privacy and Restricted PII Policy",
+            "content": "- **Restricted PII Columns:** `customers.full_name`, `customers.email`, and `customers.phone` are strictly classified as Restricted PII.\n- Queries must NOT export or expose raw Restricted PII columns. Use `customer_id` and `company_name` to identify accounts.\n- Any inline email addresses or phone numbers appearing in free-text fields such as `support_tickets.notes` must be redacted before leaving the local system.",
+            "score": 5
+          },
+          {
+            "title": "Net Revenue",
+            "content": "- **Formula:** `SUM(gross_amount - discount_amount - refunded_amount)`\n- **Eligible Order Statuses:** `status IN ('completed', 'partially_refunded')`.\n- **Excluded Order Statuses:** Orders with `status IN ('cancelled', 'fraud_hold', 'pending')` MUST be excluded from all revenue, discount, and order-volume revenue calculations unless the question explicitly asks about cancelled, fraud-hold, or pending orders.",
+            "score": 4
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 6,
+      "batch_id": 3,
+      "execution_mode": "sequential",
+      "started_offset_ms": 2292.59,
+      "duration_ms": 3.89,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "max_rows": 1,
+        "sql": "SELECT COUNT(*) AS order_count, SUM(gross_amount) AS total_gross_amount\nFROM orders\nWHERE status IN ('cancelled','fraud_hold')\n  AND order_date >= DATE '2025-01-01' AND order_date <= DATE '2025-12-31';"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "order_count",
+          "total_gross_amount"
+        ],
+        "rows": [
+          [
+            145,
+            646335.0
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false
+      }
+    }
+  ],
+  "final_output": {
+    "status": "ok",
+    "answer": "In 2025 there were **145** orders with a status of *cancelled* or *fraud_hold*, and their combined gross amount was **$646,335.00**.",
+    "sql_query": "SELECT COUNT(*) AS order_count, SUM(gross_amount) AS total_gross_amount\nFROM orders\nWHERE status IN ('cancelled','fraud_hold')\n  AND order_date >= DATE '2025-01-01' AND order_date <= DATE '2025-12-31';",
+    "tables_used": [
+      "orders"
+    ],
+    "glossary_rules_used": [
+      "Orders with status 'cancelled' or 'fraud_hold' are normally excluded from revenue calculations, but the question explicitly asks for them, so we include them.",
+      "Snapshot Date rule (2025-12-31) is respected by limiting order_date to the 2025 calendar year."
+    ],
+    "caveats": null
+  },
+  "totals": {
+    "wall_time_ms": 4500.16,
+    "llm_time_ms": 3406.58,
+    "tool_time_ms": 35.87,
+    "prompt_tokens": 2777,
+    "completion_tokens": 750,
+    "total_tokens": 3527,
+    "llm_call_count": 3,
+    "tool_call_count": 6,
+    "parallel_batches": 1
+  }
+}

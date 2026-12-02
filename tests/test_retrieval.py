@@ -2,7 +2,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
-from src.retrieval import AnalyticsStore
+from src.retrieval import AnalyticsStore, format_schema_compact
 
 
 def test_list_tables_and_schema_redacts_pii() -> None:
@@ -76,5 +76,22 @@ def test_concurrent_read_only_retrieval_thread_safety() -> None:
             results = list(pool.map(run_task, tasks))
 
         assert all(r["ok"] is True for r in results)
+    finally:
+        store.close()
+
+
+def test_glossary_stopword_filtering_and_compact_schema() -> None:
+    store = AnalyticsStore()
+    try:
+        noise = store.search_glossary("Zero-Copy Governance Pack")
+        assert noise["matches"] == []
+
+        synonym = store.search_glossary("profitability margin")
+        assert synonym["matches"][0]["title"] == "Gross Margin, COGS, and Effective Margin"
+
+        compact = format_schema_compact(store.get_table_schema("customers"))
+        assert "email VARCHAR [PII_RESTRICTED]" in compact
+        assert "vals=" in compact
+        assert "alice" not in compact.lower()
     finally:
         store.close()

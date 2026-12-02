@@ -1,0 +1,529 @@
+{
+  "run_id": "20261202_180747_ea035f",
+  "version": "phase-2",
+  "model": "openai/gpt-oss-120b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T18:07:47.150585+00:00",
+  "finished_at": "2026-12-02T18:07:51.426792+00:00",
+  "input": "For partially_refunded orders, show total gross amount and total refunded amount by customer region.",
+  "plan": {
+    "steps": [
+      "Filter orders where refunded_amount > 0 and refunded_amount < gross_amount to identify partially_refunded orders.",
+      "Join the filtered orders with customers on the customer identifier to obtain each order's region.",
+      "Group the joined data by region and compute the sum of gross_amount and the sum of refunded_amount for each region."
+    ],
+    "tables_needed": [
+      "orders",
+      "customers"
+    ],
+    "glossary_queries": [
+      "partially refunded",
+      "customer region",
+      "gross amount"
+    ],
+    "privacy_risk": false
+  },
+  "llm_calls": [
+    {
+      "turn": 1,
+      "stage": "plan",
+      "offset_ms": 852.08,
+      "latency_ms": 848.96,
+      "prompt_tokens": 334,
+      "completion_tokens": 206,
+      "total_tokens": 540,
+      "assistant_content": "{\n  \"steps\": [\n    \"Filter orders where refunded_amount > 0 and refunded_amount < gross_amount to identify partially_refunded orders.\",\n    \"Join the filtered orders with customers on the customer identifier to obtain each order's region.\",\n    \"Group the joined data by region and compute the sum of gross_amount and the sum of refunded_amount for each region.\"\n  ],\n  \"tables_needed\": [\"orders\", \"customers\"],\n  \"glossary_queries\": [\"partially refunded\", \"customer region\", \"gross amount\"],\n  \"privacy_risk\": false\n}",
+      "tool_calls_requested": []
+    },
+    {
+      "turn": 2,
+      "stage": "reason",
+      "offset_ms": 2456.81,
+      "latency_ms": 1567.34,
+      "prompt_tokens": 1152,
+      "completion_tokens": 540,
+      "total_tokens": 1692,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_13f61235-3554-4aa9-840f-c954f24a7b04",
+          "name": "execute_sql",
+          "arguments": "{\"max_rows\":100,\"sql\":\"SELECT\\n    c.region,\\n    SUM(o.gross_amount) AS total_gross_amount,\\n    SUM(o.refunded_amount) AS total_refunded_amount\\nFROM orders o\\nLEFT JOIN customers c\\n    ON o.customer_id = c.customer_id\\nWHERE o.status = 'partially_refunded'\\n  AND o.refunded_amount \\u003e 0\\n  AND o.refunded_amount \\u003c o.gross_amount\\nGROUP BY c.region\\nORDER BY c.region;\"}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "stage": "reason",
+      "offset_ms": 4276.66,
+      "latency_ms": 1810.98,
+      "prompt_tokens": 1385,
+      "completion_tokens": 523,
+      "total_tokens": 1908,
+      "assistant_content": "{\n  \"answer\": \"Total gross amount and total refunded amount for partially_refunded orders by customer region:\\n\\n- APAC: Gross = 95,350.00, Refunded = 34,912.47\\n- EMEA: Gross = 95,820.00, Refunded = 36,584.45\\n- LATAM: Gross = 21,735.00, Refunded = 9,349.90\\n- NA: Gross = 112,240.00, Refunded = 43,620.92\",\n  \"sql_query\": \"SELECT\\n    c.region,\\n    SUM(o.gross_amount) AS total_gross_amount,\\n    SUM(o.refunded_amount) AS total_refunded_amount\\nFROM orders o\\nLEFT JOIN customers c\\n    ON o.customer_id = c.customer_id\\nWHERE o.status = 'partially_refunded'\\n  AND o.refunded_amount > 0\\n  AND o.refunded_amount < o.gross_amount\\nGROUP BY c.region\\nORDER BY c.region;\",\n  \"tables_used\": [\"orders\", \"customers\"],\n  \"glossary_rules_used\": [\n    \"Net Revenue eligible order statuses: status IN ('completed', 'partially_refunded') – applied by filtering to 'partially_refunded' orders.\",\n    \"Effective Margin NULLIF rule – not directly used but noted for division safety.\"\n  ],\n  \"caveats\": [\n    \"Only orders with status 'partially_refunded' and a refunded amount greater than 0 but less than the gross amount were considered.\",\n    \"Regions with no matching orders are omitted from the result.\",\n    \"No account_status filter was applied because the question did not specifically request active customers.\"\n  ]\n}",
+      "tool_calls_requested": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.05,
+      "duration_ms": 2.93,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 2,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 852.89,
+      "duration_ms": 35.46,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "orders"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "orders",
+        "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel.",
+        "row_count": 850,
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 850,
+            "pii_restricted": false,
+            "sample_values": [
+              "ORD-10001",
+              "ORD-10002",
+              "ORD-10003",
+              "ORD-10004",
+              "ORD-10005"
+            ]
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0056",
+              "CUST-0107",
+              "CUST-0122",
+              "CUST-0096",
+              "CUST-0106"
+            ]
+          },
+          {
+            "name": "product_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "PROD-08",
+              "PROD-06",
+              "PROD-02",
+              "PROD-09",
+              "PROD-14"
+            ]
+          },
+          {
+            "name": "order_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 341,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-08-10",
+              "2025-02-19",
+              "2025-02-05",
+              "2025-03-09",
+              "2025-07-02"
+            ]
+          },
+          {
+            "name": "quantity",
+            "type": "BIGINT",
+            "null_count": 0,
+            "distinct_count": 12,
+            "pii_restricted": false,
+            "sample_values": [
+              "7",
+              "11",
+              "2",
+              "9",
+              "12"
+            ]
+          },
+          {
+            "name": "gross_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 134,
+            "pii_restricted": false,
+            "sample_values": [
+              "1470.0",
+              "2090.0",
+              "900.0",
+              "2160.0",
+              "6240.0"
+            ]
+          },
+          {
+            "name": "discount_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 196,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "108.0",
+              "104.0",
+              "1500.0",
+              "1350.0"
+            ]
+          },
+          {
+            "name": "refunded_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 85,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "864.32",
+              "1821.19",
+              "263.9",
+              "413.4"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "cancelled",
+              "completed",
+              "pending",
+              "partially_refunded",
+              "fraud_hold"
+            ]
+          },
+          {
+            "name": "sales_channel",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "self_serve",
+              "partner",
+              "sales_led"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 3,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 853.41,
+      "duration_ms": 27.98,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "customers"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "customers",
+        "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields.",
+        "row_count": 140,
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0001",
+              "CUST-0002",
+              "CUST-0003",
+              "CUST-0004",
+              "CUST-0005"
+            ]
+          },
+          {
+            "name": "full_name",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 107,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "email",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "phone",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "company_name",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 98,
+            "pii_restricted": false,
+            "sample_values": [
+              "SignalForge AI",
+              "BluePeak Bio",
+              "Cobalt Logistics",
+              "Redwood FinTech",
+              "Northstar Freight"
+            ]
+          },
+          {
+            "name": "segment",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "enterprise",
+              "mid_market",
+              "smb"
+            ]
+          },
+          {
+            "name": "region",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 4,
+            "pii_restricted": false,
+            "sample_values": [
+              "NA",
+              "LATAM",
+              "EMEA",
+              "APAC"
+            ]
+          },
+          {
+            "name": "signup_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 129,
+            "pii_restricted": false,
+            "sample_values": [
+              "2023-07-07",
+              "2024-02-21",
+              "2023-12-02",
+              "2025-01-14",
+              "2025-02-23"
+            ]
+          },
+          {
+            "name": "account_status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "active",
+              "paused",
+              "deleted"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 853.8,
+      "duration_ms": 0.06,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "partially refunded"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "partially refunded",
+        "matches": [
+          {
+            "title": "Net Revenue",
+            "content": "- **Formula:** `SUM(gross_amount - discount_amount - refunded_amount)`\n- **Eligible Order Statuses:** `status IN ('completed', 'partially_refunded')`.\n- **Excluded Order Statuses:** Orders with `status IN ('cancelled', 'fraud_hold', 'pending')` MUST be excluded from all revenue, discount, and order-volume revenue calculations unless the question explicitly asks about cancelled, fraud-hold, or pending orders.",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 5,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 853.98,
+      "duration_ms": 0.03,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "customer region"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "customer region",
+        "matches": [],
+        "note": "No direct glossary keyword match. Available sections: Snapshot Date and Calendar Rules, Net Revenue, Gross Margin, COGS, and Effective Margin, Discount Rate, Active Customer, Churn Risk Account, Support Ticket Resolution Time and Backlog, Privacy and Restricted PII Policy"
+      }
+    },
+    {
+      "call_index": 6,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 854.01,
+      "duration_ms": 0.02,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "gross amount"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "gross amount",
+        "matches": [
+          {
+            "title": "Gross Margin, COGS, and Effective Margin",
+            "content": "- **COGS (Cost of Goods Sold):** `SUM(o.quantity * p.unit_cogs)` joined on `o.product_id = p.product_id`, restricted to revenue-eligible orders (`o.status IN ('completed', 'partially_refunded')`).\n- **Gross Profit:** `Net Revenue - COGS`.\n- **Effective Margin %:** `ROUND(100.0 * (Net Revenue - COGS) / NULLIF(Net Revenue, 0), 2)`.\n- Always protect division with `NULLIF(..., 0)` so categories or segments with zero revenue return `NULL` rather than raising a division-by-zero error.",
+            "score": 6
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 7,
+      "batch_id": 3,
+      "execution_mode": "sequential",
+      "started_offset_ms": 2456.9,
+      "duration_ms": 8.56,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "max_rows": 100,
+        "sql": "SELECT\n    c.region,\n    SUM(o.gross_amount) AS total_gross_amount,\n    SUM(o.refunded_amount) AS total_refunded_amount\nFROM orders o\nLEFT JOIN customers c\n    ON o.customer_id = c.customer_id\nWHERE o.status = 'partially_refunded'\n  AND o.refunded_amount > 0\n  AND o.refunded_amount < o.gross_amount\nGROUP BY c.region\nORDER BY c.region;"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "region",
+          "total_gross_amount",
+          "total_refunded_amount"
+        ],
+        "rows": [
+          [
+            "APAC",
+            95350.0,
+            34912.47
+          ],
+          [
+            "EMEA",
+            95820.0,
+            36584.45
+          ],
+          [
+            "LATAM",
+            21735.0,
+            9349.9
+          ],
+          [
+            "NA",
+            112240.0,
+            43620.92
+          ]
+        ],
+        "row_count": 4,
+        "truncated": false
+      }
+    }
+  ],
+  "final_output": {
+    "status": "ok",
+    "answer": "Total gross amount and total refunded amount for partially_refunded orders by customer region:\n\n- APAC: Gross = 95,350.00, Refunded = 34,912.47\n- EMEA: Gross = 95,820.00, Refunded = 36,584.45\n- LATAM: Gross = 21,735.00, Refunded = 9,349.90\n- NA: Gross = 112,240.00, Refunded = 43,620.92",
+    "sql_query": "SELECT\n    c.region,\n    SUM(o.gross_amount) AS total_gross_amount,\n    SUM(o.refunded_amount) AS total_refunded_amount\nFROM orders o\nLEFT JOIN customers c\n    ON o.customer_id = c.customer_id\nWHERE o.status = 'partially_refunded'\n  AND o.refunded_amount > 0\n  AND o.refunded_amount < o.gross_amount\nGROUP BY c.region\nORDER BY c.region;",
+    "tables_used": [
+      "orders",
+      "customers"
+    ],
+    "glossary_rules_used": [
+      "Net Revenue eligible order statuses: status IN ('completed', 'partially_refunded') – applied by filtering to 'partially_refunded' orders.",
+      "Effective Margin NULLIF rule – not directly used but noted for division safety."
+    ],
+    "caveats": [
+      "Only orders with status 'partially_refunded' and a refunded amount greater than 0 but less than the gross amount were considered.",
+      "Regions with no matching orders are omitted from the result.",
+      "No account_status filter was applied because the question did not specifically request active customers."
+    ]
+  },
+  "totals": {
+    "wall_time_ms": 4276.99,
+    "llm_time_ms": 4227.28,
+    "tool_time_ms": 75.04,
+    "prompt_tokens": 2871,
+    "completion_tokens": 1269,
+    "total_tokens": 4140,
+    "llm_call_count": 3,
+    "tool_call_count": 7,
+    "parallel_batches": 1
+  }
+}

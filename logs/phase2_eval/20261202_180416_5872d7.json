@@ -1,0 +1,537 @@
+{
+  "run_id": "20261202_180416_5872d7",
+  "version": "phase-2",
+  "model": "openai/gpt-oss-120b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T18:04:16.089483+00:00",
+  "finished_at": "2026-12-02T18:04:20.191274+00:00",
+  "input": "How many active customers do we have as of the dataset snapshot date, broken down by segment?",
+  "plan": {
+    "steps": [
+      "Load the customers table",
+      "Filter rows where account status indicates active as of the snapshot date",
+      "Group the filtered rows by segment and count the number of customers in each segment"
+    ],
+    "tables_needed": [
+      "customers"
+    ],
+    "glossary_queries": [
+      "active customers",
+      "segment",
+      "snapshot date"
+    ],
+    "privacy_risk": false
+  },
+  "llm_calls": [
+    {
+      "turn": 1,
+      "stage": "plan",
+      "offset_ms": 868.76,
+      "latency_ms": 864.99,
+      "prompt_tokens": 335,
+      "completion_tokens": 158,
+      "total_tokens": 493,
+      "assistant_content": "{\n  \"steps\": [\n    \"Load the customers table\",\n    \"Filter rows where account status indicates active as of the snapshot date\",\n    \"Group the filtered rows by segment and count the number of customers in each segment\"\n  ],\n  \"tables_needed\": [\"customers\"],\n  \"glossary_queries\": [\"active customers\", \"segment\", \"snapshot date\"],\n  \"privacy_risk\": false\n}",
+      "tool_calls_requested": []
+    },
+    {
+      "turn": 2,
+      "stage": "reason",
+      "offset_ms": 1872.82,
+      "latency_ms": 974.53,
+      "prompt_tokens": 1088,
+      "completion_tokens": 125,
+      "total_tokens": 1213,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_61b7ee54-d14f-44dc-9eec-53eafa9e278d",
+          "name": "get_table_schema",
+          "arguments": "{\"table_name\":\"orders\"}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "stage": "reason",
+      "offset_ms": 3160.51,
+      "latency_ms": 1256.32,
+      "prompt_tokens": 1209,
+      "completion_tokens": 386,
+      "total_tokens": 1595,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_75e5eda1-25e3-4b81-b85a-d53691aa53da",
+          "name": "execute_sql",
+          "arguments": "{\"max_rows\":50,\"sql\":\"SELECT c.segment, COUNT(DISTINCT c.customer_id) AS active_customers\\nFROM customers c\\nWHERE c.account_status = 'active'\\n  AND EXISTS (\\n    SELECT 1 FROM orders o\\n    WHERE o.customer_id = c.customer_id\\n      AND o.status = 'completed'\\n      AND o.order_date BETWEEN DATE '2025-10-02' AND DATE '2025-12-31'\\n  )\\nGROUP BY c.segment\\nORDER BY c.segment;\"}"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "stage": "reason",
+      "offset_ms": 4102.24,
+      "latency_ms": 927.34,
+      "prompt_tokens": 1392,
+      "completion_tokens": 197,
+      "total_tokens": 1589,
+      "assistant_content": "{\n  \"answer\": \"As of the snapshot date (2025-12-31), there are 57 active customers broken down by segment: enterprise: 18, mid_market: 14, smb: 25.\",\n  \"sql_query\": \"SELECT c.segment, COUNT(DISTINCT c.customer_id) AS active_customers\\nFROM customers c\\nWHERE c.account_status = 'active'\\n  AND EXISTS (\\n    SELECT 1 FROM orders o\\n    WHERE o.customer_id = c.customer_id\\n      AND o.status = 'completed'\\n      AND o.order_date BETWEEN DATE '2025-10-02' AND DATE '2025-12-31'\\n  )\\nGROUP BY c.segment\\nORDER BY c.segment;\",\n  \"tables_used\": [\"customers\", \"orders\"],\n  \"glossary_rules_used\": [\"Active Customer\", \"Snapshot Date and Calendar Rules\"],\n  \"caveats\": null\n}",
+      "tool_calls_requested": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.05,
+      "duration_ms": 3.5,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 2,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 869.52,
+      "duration_ms": 27.8,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "customers"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "customers",
+        "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields.",
+        "row_count": 140,
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0001",
+              "CUST-0002",
+              "CUST-0003",
+              "CUST-0004",
+              "CUST-0005"
+            ]
+          },
+          {
+            "name": "full_name",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 107,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "email",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "phone",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "company_name",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 98,
+            "pii_restricted": false,
+            "sample_values": [
+              "SignalForge AI",
+              "BluePeak Bio",
+              "Cobalt Logistics",
+              "Redwood FinTech",
+              "Northstar Freight"
+            ]
+          },
+          {
+            "name": "segment",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "enterprise",
+              "mid_market",
+              "smb"
+            ]
+          },
+          {
+            "name": "region",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 4,
+            "pii_restricted": false,
+            "sample_values": [
+              "NA",
+              "LATAM",
+              "EMEA",
+              "APAC"
+            ]
+          },
+          {
+            "name": "signup_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 129,
+            "pii_restricted": false,
+            "sample_values": [
+              "2023-07-07",
+              "2024-02-21",
+              "2023-12-02",
+              "2025-01-14",
+              "2025-02-23"
+            ]
+          },
+          {
+            "name": "account_status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "active",
+              "paused",
+              "deleted"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 3,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 870.08,
+      "duration_ms": 0.07,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "active customers"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "active customers",
+        "matches": [
+          {
+            "title": "Active Customer",
+            "content": "- A customer is considered **Active** if:\n  1. `customers.account_status = 'active'`, AND\n  2. They placed at least 1 order with `orders.status = 'completed'` within the 90-day window ending on `2025-12-31` (`order_date BETWEEN DATE '2025-10-02' AND DATE '2025-12-31'`).",
+            "score": 7
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 870.29,
+      "duration_ms": 0.05,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "segment"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "segment",
+        "matches": [],
+        "note": "No direct glossary keyword match. Available sections: Snapshot Date and Calendar Rules, Net Revenue, Gross Margin, COGS, and Effective Margin, Discount Rate, Active Customer, Churn Risk Account, Support Ticket Resolution Time and Backlog, Privacy and Restricted PII Policy"
+      }
+    },
+    {
+      "call_index": 5,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 870.35,
+      "duration_ms": 0.04,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "snapshot date"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "snapshot date",
+        "matches": [
+          {
+            "title": "Snapshot Date and Calendar Rules",
+            "content": "- **Dataset Snapshot Date (\"today\" / \"current date\"):** `2025-12-31`.\n- Never use SQL `CURRENT_DATE` or `NOW()` in analytics queries; always anchor relative windows (e.g., \"last 90 days\", \"last 60 days\", \"this quarter\") to `DATE '2025-12-31'`.\n- **Fiscal Quarters:** Calendar quarters in 2025:\n  - `Q1`: `2025-01-01` to `2025-03-31`\n  - `Q2`: `2025-04-01` to `2025-06-30`\n  - `Q3`: `2025-07-01` to `2025-09-30`\n  - `Q4`: `2025-10-01` to `2025-12-31`",
+            "score": 14
+          },
+          {
+            "title": "Active Customer",
+            "content": "- A customer is considered **Active** if:\n  1. `customers.account_status = 'active'`, AND\n  2. They placed at least 1 order with `orders.status = 'completed'` within the 90-day window ending on `2025-12-31` (`order_date BETWEEN DATE '2025-10-02' AND DATE '2025-12-31'`).",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 6,
+      "batch_id": 3,
+      "execution_mode": "sequential",
+      "started_offset_ms": 1872.88,
+      "duration_ms": 31.02,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "orders"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "orders",
+        "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel.",
+        "row_count": 850,
+        "columns": [
+          {
+            "name": "order_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 850,
+            "pii_restricted": false,
+            "sample_values": [
+              "ORD-10001",
+              "ORD-10002",
+              "ORD-10003",
+              "ORD-10004",
+              "ORD-10005"
+            ]
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0056",
+              "CUST-0107",
+              "CUST-0122",
+              "CUST-0096",
+              "CUST-0106"
+            ]
+          },
+          {
+            "name": "product_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 14,
+            "pii_restricted": false,
+            "sample_values": [
+              "PROD-08",
+              "PROD-06",
+              "PROD-02",
+              "PROD-09",
+              "PROD-14"
+            ]
+          },
+          {
+            "name": "order_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 341,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-08-10",
+              "2025-02-19",
+              "2025-02-05",
+              "2025-03-09",
+              "2025-07-02"
+            ]
+          },
+          {
+            "name": "quantity",
+            "type": "BIGINT",
+            "null_count": 0,
+            "distinct_count": 12,
+            "pii_restricted": false,
+            "sample_values": [
+              "7",
+              "11",
+              "2",
+              "9",
+              "12"
+            ]
+          },
+          {
+            "name": "gross_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 134,
+            "pii_restricted": false,
+            "sample_values": [
+              "1470.0",
+              "2090.0",
+              "900.0",
+              "2160.0",
+              "6240.0"
+            ]
+          },
+          {
+            "name": "discount_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 196,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "108.0",
+              "104.0",
+              "1500.0",
+              "1350.0"
+            ]
+          },
+          {
+            "name": "refunded_amount",
+            "type": "DOUBLE",
+            "null_count": 0,
+            "distinct_count": 85,
+            "pii_restricted": false,
+            "sample_values": [
+              "0.0",
+              "864.32",
+              "1821.19",
+              "263.9",
+              "413.4"
+            ]
+          },
+          {
+            "name": "status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "cancelled",
+              "completed",
+              "pending",
+              "partially_refunded",
+              "fraud_hold"
+            ]
+          },
+          {
+            "name": "sales_channel",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "self_serve",
+              "partner",
+              "sales_led"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 7,
+      "batch_id": 4,
+      "execution_mode": "sequential",
+      "started_offset_ms": 3160.64,
+      "duration_ms": 14.12,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "max_rows": 50,
+        "sql": "SELECT c.segment, COUNT(DISTINCT c.customer_id) AS active_customers\nFROM customers c\nWHERE c.account_status = 'active'\n  AND EXISTS (\n    SELECT 1 FROM orders o\n    WHERE o.customer_id = c.customer_id\n      AND o.status = 'completed'\n      AND o.order_date BETWEEN DATE '2025-10-02' AND DATE '2025-12-31'\n  )\nGROUP BY c.segment\nORDER BY c.segment;"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "segment",
+          "active_customers"
+        ],
+        "rows": [
+          [
+            "enterprise",
+            18
+          ],
+          [
+            "mid_market",
+            14
+          ],
+          [
+            "smb",
+            25
+          ]
+        ],
+        "row_count": 3,
+        "truncated": false
+      }
+    }
+  ],
+  "final_output": {
+    "status": "ok",
+    "answer": "As of the snapshot date (2025-12-31), there are 57 active customers broken down by segment: enterprise: 18, mid_market: 14, smb: 25.",
+    "sql_query": "SELECT c.segment, COUNT(DISTINCT c.customer_id) AS active_customers\nFROM customers c\nWHERE c.account_status = 'active'\n  AND EXISTS (\n    SELECT 1 FROM orders o\n    WHERE o.customer_id = c.customer_id\n      AND o.status = 'completed'\n      AND o.order_date BETWEEN DATE '2025-10-02' AND DATE '2025-12-31'\n  )\nGROUP BY c.segment\nORDER BY c.segment;",
+    "tables_used": [
+      "customers",
+      "orders"
+    ],
+    "glossary_rules_used": [
+      "Active Customer",
+      "Snapshot Date and Calendar Rules"
+    ],
+    "caveats": null
+  },
+  "totals": {
+    "wall_time_ms": 4102.46,
+    "llm_time_ms": 4023.18,
+    "tool_time_ms": 76.6,
+    "prompt_tokens": 4024,
+    "completion_tokens": 866,
+    "total_tokens": 4890,
+    "llm_call_count": 4,
+    "tool_call_count": 7,
+    "parallel_batches": 1
+  }
+}

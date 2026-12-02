@@ -8,20 +8,27 @@
 ```bash
 git clone <repo-url> && cd e6data
 pip install -r requirements.txt
-GROQ_API_KEY=your_groq_api_key python main.py "What was total net revenue by customer segment in Q3 2025?"
+GROQ_API_KEY=your_groq_api_key python main.py "What was total net revenue in Q3 2025?"
 ```
 
-*(On Windows PowerShell, set `$env:GROQ_API_KEY="your_groq_api_key"` or create a `.env` file from `.env.example`, then run `.venv\Scripts\python.exe main.py "..."`.)*
+*(On Windows PowerShell: copy `.env.example` to `.env`, add `GROQ_API_KEY=...`, then run `.venv\Scripts\python.exe main.py "What was total net revenue in Q3 2025?"`.)*
 
-## Architecture Overview
+## Repository Structure
 
-- **Retrieval (`src/retrieval.py`):** Loads `data/*.csv` (`customers`, `products`, `orders`, `support_tickets`) into an isolated in-memory DuckDB instance (`enable_external_access=false`) and exposes read-only tools: `list_tables`, `get_table_schema`, `search_glossary`, `validate_sql`, and `execute_sql`.
-- **Privacy (`src/privacy.py`):** Blocks explicit queries on Restricted PII columns (`full_name`, `email`, `phone`), masks any Restricted PII columns returned via `SELECT *`, and scrubs inline emails, phone numbers, and API credentials before data enters Groq prompts or written logs.
-- **Concurrency (`src/agent.py`):** Independent read-only retrieval calls (`get_table_schema`, `search_glossary`, `list_tables`) execute concurrently via `ThreadPoolExecutor` using per-thread DuckDB cursors. Multi-turn reasoning, SQL validation, and SQL execution execute strictly sequentially.
-- **Observability (`src/logger.py`):** Every run writes both `logs/<run_id>.md` (human-readable) and `logs/<run_id>.json` (structured) capturing the input, plan, every tool call input/output/timing, final output, and token/time costs.
+- `main.py` — CLI entry point printing answer, SQL, citations, token/latency cost, and log paths.
+- `src/agent.py` — Planning, parallel retrieval, reasoning loop, execution verification, and retry logic.
+- `src/retrieval.py` — Isolated in-memory DuckDB store (`enable_external_access=false`), SQL validator (`EXPLAIN` + read-only + PII checks), compact schema formatter, and glossary search.
+- `src/privacy.py` — Restricted PII column blocking/masking (`full_name`, `email`, `phone`) and regex scrubbing of emails, phone numbers, and API credentials.
+- `src/logger.py` — Writes per-run `logs/<run_id>.md` and `logs/<run_id>.json` traces (input, plan, tool inputs/outputs, final output, latency, and token cost).
+- `data/` — Deterministic CSV tables (`customers.csv`, `products.csv`, `orders.csv`, `support_tickets.csv`) and `glossary.md`.
+- `eval/` — 24-question varied benchmark (`questions.py`, `run_eval.py`, `analyze_logs.py`, `compare_phases.py`, `audit_runs.py`).
+- `logs/phase1_eval/` & `logs/phase2_eval/` — Full Phase 1 and Phase 2 evaluation logs.
+- `docs/engineering_doc.md` — <=4-page engineering design & debugging document.
+- `docs/demo_script.md` — ~3-minute screen+voice video walkthrough script.
 
-## Running Tests
+## Running Tests & Comparisons
 
 ```bash
 pytest -v
+python eval/compare_phases.py
 ```

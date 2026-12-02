@@ -1,0 +1,522 @@
+{
+  "run_id": "20261202_181449_2104b6",
+  "version": "phase-2",
+  "model": "openai/gpt-oss-120b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T18:14:49.973883+00:00",
+  "finished_at": "2026-12-02T18:15:19.181949+00:00",
+  "input": "Which EMEA customers currently have open critical support tickets, listing customer_id, company_name, and ticket_id?",
+  "plan": {
+    "steps": [
+      "Filter customers table for region = 'EMEA' and account_status = 'active'",
+      "Filter support_tickets for severity = 'critical' and status = 'open'",
+      "Join the filtered customers with support_tickets on customer_id",
+      "Select customer_id, company_name, ticket_id from the joined result"
+    ],
+    "tables_needed": [
+      "customers",
+      "support_tickets"
+    ],
+    "glossary_queries": [
+      "critical support ticket",
+      "EMEA region",
+      "open ticket status"
+    ],
+    "privacy_risk": false
+  },
+  "llm_calls": [
+    {
+      "turn": 1,
+      "stage": "plan",
+      "offset_ms": 977.11,
+      "latency_ms": 973.91,
+      "prompt_tokens": 338,
+      "completion_tokens": 147,
+      "total_tokens": 485,
+      "assistant_content": "{\n  \"steps\": [\n    \"Filter customers table for region = 'EMEA' and account_status = 'active'\",\n    \"Filter support_tickets for severity = 'critical' and status = 'open'\",\n    \"Join the filtered customers with support_tickets on customer_id\",\n    \"Select customer_id, company_name, ticket_id from the joined result\"\n  ],\n  \"tables_needed\": [\"customers\", \"support_tickets\"],\n  \"glossary_queries\": [\"critical support ticket\", \"EMEA region\", \"open ticket status\"],\n  \"privacy_risk\": false\n}",
+      "tool_calls_requested": []
+    },
+    {
+      "turn": 2,
+      "stage": "reason",
+      "offset_ms": 2579.24,
+      "latency_ms": 1573.23,
+      "prompt_tokens": 1263,
+      "completion_tokens": 438,
+      "total_tokens": 1701,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_2fb0e89d-6ad6-4db3-88d8-e7a79202ea78",
+          "name": "execute_sql",
+          "arguments": "{\"max_rows\":100,\"sql\":\"SELECT c.customer_id, c.company_name, t.ticket_id\\nFROM customers c\\nJOIN support_tickets t\\n  ON c.customer_id = t.customer_id\\nWHERE c.region = 'EMEA'\\n  AND t.severity = 'critical'\\n  AND t.status = 'open';\"}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "stage": "reason",
+      "offset_ms": 3618.52,
+      "latency_ms": 1032.0,
+      "prompt_tokens": 1416,
+      "completion_tokens": 219,
+      "total_tokens": 1635,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_e13038b3-ad0a-4b06-be34-ff18f6685651",
+          "name": "execute_sql",
+          "arguments": "{\"max_rows\":100,\"sql\":\"SELECT c.customer_id, c.company_name, t.ticket_id\\nFROM customers c\\nJOIN support_tickets t\\n  ON c.customer_id = t.customer_id\\nWHERE c.region = 'EMEA'\\n  AND t.severity = 'critical'\\n  AND t.resolved_at IS NULL;\"}"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "stage": "reason",
+      "offset_ms": 29207.76,
+      "latency_ms": 20375.52,
+      "prompt_tokens": 1563,
+      "completion_tokens": 169,
+      "total_tokens": 1732,
+      "assistant_content": "{\n  \"answer\": \"The EMEA customer with an open critical support ticket is:\\n- customer_id: CUST-0106\\n- company_name: Beacon Labs #8\\n- ticket_id: TKT-5245\",\n  \"sql_query\": \"SELECT c.customer_id, c.company_name, t.ticket_id\\nFROM customers c\\nJOIN support_tickets t\\n  ON c.customer_id = t.customer_id\\nWHERE c.region = 'EMEA'\\n  AND t.severity = 'critical'\\n  AND t.resolved_at IS NULL;\",\n  \"tables_used\": [\"customers\", \"support_tickets\"],\n  \"glossary_rules_used\": [\"Support Ticket Resolution Time and Backlog (open tickets identified by resolved_at IS NULL)\"],\n  \"caveats\": \"None\"\n}",
+      "tool_calls_requested": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.06,
+      "duration_ms": 3.03,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 2,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 977.79,
+      "duration_ms": 27.41,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "customers"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "customers",
+        "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields.",
+        "row_count": 140,
+        "columns": [
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0001",
+              "CUST-0002",
+              "CUST-0003",
+              "CUST-0004",
+              "CUST-0005"
+            ]
+          },
+          {
+            "name": "full_name",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 107,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "email",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "phone",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 140,
+            "pii_restricted": true,
+            "sample_values": [
+              "[REDACTED_PII_COLUMN]"
+            ]
+          },
+          {
+            "name": "company_name",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 98,
+            "pii_restricted": false,
+            "sample_values": [
+              "SignalForge AI",
+              "BluePeak Bio",
+              "Cobalt Logistics",
+              "Redwood FinTech",
+              "Northstar Freight"
+            ]
+          },
+          {
+            "name": "segment",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "enterprise",
+              "mid_market",
+              "smb"
+            ]
+          },
+          {
+            "name": "region",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 4,
+            "pii_restricted": false,
+            "sample_values": [
+              "NA",
+              "LATAM",
+              "EMEA",
+              "APAC"
+            ]
+          },
+          {
+            "name": "signup_date",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 129,
+            "pii_restricted": false,
+            "sample_values": [
+              "2023-07-07",
+              "2024-02-21",
+              "2023-12-02",
+              "2025-01-14",
+              "2025-02-23"
+            ]
+          },
+          {
+            "name": "account_status",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 3,
+            "pii_restricted": false,
+            "sample_values": [
+              "active",
+              "paused",
+              "deleted"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 3,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 978.21,
+      "duration_ms": 26.57,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "support_tickets"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "support_tickets",
+        "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes.",
+        "row_count": 320,
+        "columns": [
+          {
+            "name": "ticket_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 320,
+            "pii_restricted": false,
+            "sample_values": [
+              "TKT-5001",
+              "TKT-5002",
+              "TKT-5003",
+              "TKT-5004",
+              "TKT-5005"
+            ]
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 121,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0001",
+              "CUST-0002",
+              "CUST-0003",
+              "CUST-0004",
+              "CUST-0005"
+            ]
+          },
+          {
+            "name": "created_at",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 199,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-12-16",
+              "2025-08-15",
+              "2025-12-24",
+              "2025-04-14",
+              "2025-08-08"
+            ]
+          },
+          {
+            "name": "resolved_at",
+            "type": "DATE",
+            "null_count": 47,
+            "distinct_count": 182,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-12-16",
+              "2025-08-25",
+              "2025-12-25",
+              "2025-04-23",
+              "2025-08-12"
+            ]
+          },
+          {
+            "name": "severity",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 4,
+            "pii_restricted": false,
+            "sample_values": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          {
+            "name": "category",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "auth",
+              "latency",
+              "feature_request",
+              "billing",
+              "connector_error"
+            ]
+          },
+          {
+            "name": "csat_score",
+            "type": "BIGINT",
+            "null_count": 47,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "5",
+              "2",
+              "4",
+              "1",
+              "3"
+            ]
+          },
+          {
+            "name": "notes",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 8,
+            "pii_restricted": false,
+            "sample_values": [
+              "Customer reported intermittent query timeout during peak ETL window.",
+              "SSO SAML metadata refresh requested by security team.",
+              "Asked for custom partitioning guide on large Parquet tables.",
+              "Connector sync failed with transient token expiry; retried successfully.",
+              "Escalated by Tariq Lindqvist ([REDACTED_EMAIL], [REDACTED_PHONE]) regarding slow dashboard."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 978.57,
+      "duration_ms": 0.07,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "critical support ticket"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "critical support ticket",
+        "matches": [
+          {
+            "title": "Support Ticket Resolution Time and Backlog",
+            "content": "- **Resolution Time (Days):** `(CAST(resolved_at AS DATE) - CAST(created_at AS DATE))` in days, computed ONLY for resolved tickets (`resolved_at IS NOT NULL`).\n- **Open Backlog:** Tickets where `resolved_at IS NULL`. Never include open tickets in average resolution time, and do not coerce `NULL` `csat_score` values to `0` when computing average CSAT.",
+            "score": 5
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 5,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 978.76,
+      "duration_ms": 0.05,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "EMEA region"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "EMEA region",
+        "matches": [],
+        "note": "No direct glossary keyword match. Available sections: Snapshot Date and Calendar Rules, Net Revenue, Gross Margin, COGS, and Effective Margin, Discount Rate, Active Customer, Churn Risk Account, Support Ticket Resolution Time and Backlog, Privacy and Restricted PII Policy"
+      }
+    },
+    {
+      "call_index": 6,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 978.82,
+      "duration_ms": 0.04,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "open ticket status"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "open ticket status",
+        "matches": [
+          {
+            "title": "Net Revenue",
+            "content": "- **Formula:** `SUM(gross_amount - discount_amount - refunded_amount)`\n- **Eligible Order Statuses:** `status IN ('completed', 'partially_refunded')`.\n- **Excluded Order Statuses:** Orders with `status IN ('cancelled', 'fraud_hold', 'pending')` MUST be excluded from all revenue, discount, and order-volume revenue calculations unless the question explicitly asks about cancelled, fraud-hold, or pending orders.",
+            "score": 3
+          },
+          {
+            "title": "Churn Risk Account",
+            "content": "- A customer is flagged as **Churn Risk** if ALL of the following hold:\n  1. `customers.segment IN ('enterprise', 'mid_market')`\n  2. `customers.account_status != 'deleted'`\n  3. Their most recent revenue-eligible order (`status IN ('completed', 'partially_refunded')`) occurred strictly before `DATE '2025-11-01'` (more than 60 days prior to `2025-12-31`), OR they have zero revenue-eligible orders.\n  4. They opened at least 2 support tickets in 2025 with `severity IN ('high', 'critical')`.",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 7,
+      "batch_id": 3,
+      "execution_mode": "sequential",
+      "started_offset_ms": 2579.31,
+      "duration_ms": 7.06,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "max_rows": 100,
+        "sql": "SELECT c.customer_id, c.company_name, t.ticket_id\nFROM customers c\nJOIN support_tickets t\n  ON c.customer_id = t.customer_id\nWHERE c.region = 'EMEA'\n  AND t.severity = 'critical'\n  AND t.status = 'open';"
+      },
+      "ok": false,
+      "output": {
+        "ok": false,
+        "error": "SQL syntax/binding error: Binder Error: Table \"t\" does not have a column named \"status\"\n\nCandidate bindings: : \"csat_score\"\n\nLINE 7:   AND t.status = 'open';\n              ^^^^^^^^"
+      }
+    },
+    {
+      "call_index": 8,
+      "batch_id": 4,
+      "execution_mode": "sequential",
+      "started_offset_ms": 3618.62,
+      "duration_ms": 5.3,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "max_rows": 100,
+        "sql": "SELECT c.customer_id, c.company_name, t.ticket_id\nFROM customers c\nJOIN support_tickets t\n  ON c.customer_id = t.customer_id\nWHERE c.region = 'EMEA'\n  AND t.severity = 'critical'\n  AND t.resolved_at IS NULL;"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "customer_id",
+          "company_name",
+          "ticket_id"
+        ],
+        "rows": [
+          [
+            "CUST-0106",
+            "Beacon Labs #8",
+            "TKT-5245"
+          ]
+        ],
+        "row_count": 1,
+        "truncated": false
+      }
+    }
+  ],
+  "final_output": {
+    "status": "ok",
+    "answer": "The EMEA customer with an open critical support ticket is:\n- customer_id: CUST-0106\n- company_name: Beacon Labs #8\n- ticket_id: TKT-5245",
+    "sql_query": "SELECT c.customer_id, c.company_name, t.ticket_id\nFROM customers c\nJOIN support_tickets t\n  ON c.customer_id = t.customer_id\nWHERE c.region = 'EMEA'\n  AND t.severity = 'critical'\n  AND t.resolved_at IS NULL;",
+    "tables_used": [
+      "customers",
+      "support_tickets"
+    ],
+    "glossary_rules_used": [
+      "Support Ticket Resolution Time and Backlog (open tickets identified by resolved_at IS NULL)"
+    ],
+    "caveats": "None"
+  },
+  "totals": {
+    "wall_time_ms": 29208.1,
+    "llm_time_ms": 23954.66,
+    "tool_time_ms": 69.53,
+    "prompt_tokens": 4580,
+    "completion_tokens": 973,
+    "total_tokens": 5553,
+    "llm_call_count": 4,
+    "tool_call_count": 8,
+    "parallel_batches": 1
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "run_id": "20261202_173241_710187",
+  "version": "phase-1",
+  "model": "openai/gpt-oss-20b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T17:32:41.268974+00:00",
+  "finished_at": "2026-12-02T17:32:55.519074+00:00",
+  "input": "Which EMEA customers currently have open critical support tickets, listing customer_id, company_name, and ticket_id?",
+  "plan": null,
+  "llm_calls": [],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.04,
+      "duration_ms": 2.72,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    }
+  ],
+  "final_output": {
+    "status": "error",
+    "answer": "Agent failed: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01jx2b8j75e9a8t40bxkscthtz` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199632, Requested 842. Please try again in 3m24.768s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+    "sql_query": null,
+    "tables_used": [],
+    "glossary_rules_used": [],
+    "caveats": "RateLimitError"
+  },
+  "totals": {
+    "wall_time_ms": 14250.43,
+    "llm_time_ms": 0.0,
+    "tool_time_ms": 2.72,
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "total_tokens": 0,
+    "llm_call_count": 0,
+    "tool_call_count": 1,
+    "parallel_batches": 0
+  }
+}

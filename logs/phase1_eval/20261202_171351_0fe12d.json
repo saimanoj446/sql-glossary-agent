@@ -1,0 +1,430 @@
+{
+  "run_id": "20261202_171351_0fe12d",
+  "version": "phase-1",
+  "model": "openai/gpt-oss-20b",
+  "outcome_statement": "Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.",
+  "started_at": "2026-12-02T17:13:51.933483+00:00",
+  "finished_at": "2026-12-02T17:14:46.154204+00:00",
+  "input": "What is the average CSAT score and count of rated tickets for each support ticket category?",
+  "plan": {
+    "steps": [
+      "Identify the support_tickets table and its CSAT and category columns.",
+      "Write a SQL query that groups by category, calculates AVG(CSAT) and COUNT(CSAT) for non‑null CSAT values.",
+      "Execute the query and format the results as a table.",
+      "Return the aggregated data to the user."
+    ],
+    "tables_needed": [
+      "support_tickets"
+    ],
+    "glossary_queries": [
+      "CSAT score",
+      "support ticket category",
+      "rated tickets"
+    ],
+    "privacy_risk": false
+  },
+  "llm_calls": [
+    {
+      "turn": 1,
+      "stage": "plan",
+      "offset_ms": 1275.15,
+      "latency_ms": 1271.76,
+      "prompt_tokens": 438,
+      "completion_tokens": 309,
+      "total_tokens": 747,
+      "assistant_content": "{\"steps\":[\"Identify the support_tickets table and its CSAT and category columns.\",\"Write a SQL query that groups by category, calculates AVG(CSAT) and COUNT(CSAT) for non‑null CSAT values.\",\"Execute the query and format the results as a table.\",\"Return the aggregated data to the user.\"],\"tables_needed\":[\"support_tickets\"],\"glossary_queries\":[\"CSAT score\",\"support ticket category\",\"rated tickets\"],\"privacy_risk\":false}",
+      "tool_calls_requested": []
+    },
+    {
+      "turn": 2,
+      "stage": "reason",
+      "offset_ms": 6431.48,
+      "latency_ms": 5127.1,
+      "prompt_tokens": 2682,
+      "completion_tokens": 439,
+      "total_tokens": 3121,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_0610334b-1a24-4297-8bae-28b611b194a4",
+          "name": "validate_sql",
+          "arguments": "{\"sql\":\"SELECT category,\\n       ROUND(AVG(csat_score), 2) AS avg_csat,\\n       COUNT(csat_score) AS rated_tickets\\nFROM support_tickets\\nWHERE csat_score IS NOT NULL\\nGROUP BY category\\nORDER BY category;\"}"
+        }
+      ]
+    },
+    {
+      "turn": 3,
+      "stage": "reason",
+      "offset_ms": 32935.66,
+      "latency_ms": 26495.2,
+      "prompt_tokens": 2822,
+      "completion_tokens": 83,
+      "total_tokens": 2905,
+      "assistant_content": "",
+      "tool_calls_requested": [
+        {
+          "id": "fc_7cbacd51-a68a-4358-bdf6-f17ff3c899b1",
+          "name": "execute_sql",
+          "arguments": "{\"max_rows\":50,\"sql\":\"SELECT category,\\n       ROUND(AVG(csat_score), 2) AS avg_csat,\\n       COUNT(csat_score) AS rated_tickets\\nFROM support_tickets\\nWHERE csat_score IS NOT NULL\\nGROUP BY category\\nORDER BY category\"}"
+        }
+      ]
+    },
+    {
+      "turn": 4,
+      "stage": "reason",
+      "offset_ms": 54221.0,
+      "latency_ms": 21273.02,
+      "prompt_tokens": 2998,
+      "completion_tokens": 470,
+      "total_tokens": 3468,
+      "assistant_content": "{\n  \"answer\": \"For each support ticket category, the average CSAT score (rounded to two decimals) and the number of tickets that received a CSAT rating are:\\n- **auth** – avg 3.96, 57 tickets\\n- **billing** – avg 3.58, 59 tickets\\n- **connector_error** – avg 4.04, 49 tickets\\n- **feature_request** – avg 3.62, 47 tickets\\n- **latency** – avg 3.51, 61 tickets\",\n  \"sql_query\": \"SELECT category,\\n       ROUND(AVG(csat_score), 2) AS avg_csat,\\n       COUNT(csat_score) AS rated_tickets\\nFROM support_tickets\\nWHERE csat_score IS NOT NULL\\nGROUP BY category\\nORDER BY category\",\n  \"tables_used\": [\"support_tickets\"],\n  \"glossary_rules_used\": [\"Support Ticket Resolution Time and Backlog\"],\n  \"caveats\": null\n}",
+      "tool_calls_requested": []
+    }
+  ],
+  "tool_calls": [
+    {
+      "call_index": 1,
+      "batch_id": 1,
+      "execution_mode": "sequential",
+      "started_offset_ms": 0.05,
+      "duration_ms": 3.13,
+      "tool_name": "list_tables",
+      "arguments": {},
+      "ok": true,
+      "output": {
+        "ok": true,
+        "tables": [
+          {
+            "table_name": "customers",
+            "row_count": 140,
+            "description": "B2B customer accounts with segment, region, signup date, account status, and restricted PII fields."
+          },
+          {
+            "table_name": "products",
+            "row_count": 14,
+            "description": "Product catalog with SKU, product name, category, unit price, unit COGS, and active flag."
+          },
+          {
+            "table_name": "orders",
+            "row_count": 850,
+            "description": "2025 order transactions with gross amount, discount, refunded amount, status, and sales channel."
+          },
+          {
+            "table_name": "support_tickets",
+            "row_count": 320,
+            "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes."
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 2,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1275.65,
+      "duration_ms": 27.53,
+      "tool_name": "get_table_schema",
+      "arguments": {
+        "table_name": "support_tickets"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "table_name": "support_tickets",
+        "description": "2025 customer support tickets with severity, category, resolution timestamps, CSAT score, and notes.",
+        "row_count": 320,
+        "columns": [
+          {
+            "name": "ticket_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 320,
+            "pii_restricted": false,
+            "sample_values": [
+              "TKT-5001",
+              "TKT-5002",
+              "TKT-5003",
+              "TKT-5004",
+              "TKT-5005"
+            ]
+          },
+          {
+            "name": "customer_id",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 121,
+            "pii_restricted": false,
+            "sample_values": [
+              "CUST-0001",
+              "CUST-0002",
+              "CUST-0003",
+              "CUST-0004",
+              "CUST-0005"
+            ]
+          },
+          {
+            "name": "created_at",
+            "type": "DATE",
+            "null_count": 0,
+            "distinct_count": 199,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-12-16",
+              "2025-08-15",
+              "2025-12-24",
+              "2025-04-14",
+              "2025-08-08"
+            ]
+          },
+          {
+            "name": "resolved_at",
+            "type": "DATE",
+            "null_count": 47,
+            "distinct_count": 182,
+            "pii_restricted": false,
+            "sample_values": [
+              "2025-12-16",
+              "2025-08-25",
+              "2025-12-25",
+              "2025-04-23",
+              "2025-08-12"
+            ]
+          },
+          {
+            "name": "severity",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 4,
+            "pii_restricted": false,
+            "sample_values": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          },
+          {
+            "name": "category",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "auth",
+              "latency",
+              "feature_request",
+              "billing",
+              "connector_error"
+            ]
+          },
+          {
+            "name": "csat_score",
+            "type": "BIGINT",
+            "null_count": 47,
+            "distinct_count": 5,
+            "pii_restricted": false,
+            "sample_values": [
+              "5",
+              "2",
+              "4",
+              "1",
+              "3"
+            ]
+          },
+          {
+            "name": "notes",
+            "type": "VARCHAR",
+            "null_count": 0,
+            "distinct_count": 8,
+            "pii_restricted": false,
+            "sample_values": [
+              "Customer reported intermittent query timeout during peak ETL window.",
+              "SSO SAML metadata refresh requested by security team.",
+              "Asked for custom partitioning guide on large Parquet tables.",
+              "Connector sync failed with transient token expiry; retried successfully.",
+              "Escalated by Tariq Lindqvist ([REDACTED_EMAIL], [REDACTED_PHONE]) regarding slow dashboard."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 3,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1275.96,
+      "duration_ms": 0.04,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "CSAT score"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "CSAT score",
+        "matches": [
+          {
+            "title": "Support Ticket Resolution Time and Backlog",
+            "content": "- **Resolution Time (Days):** `(CAST(resolved_at AS DATE) - CAST(created_at AS DATE))` in days, computed ONLY for resolved tickets (`resolved_at IS NOT NULL`).\n- **Open Backlog:** Tickets where `resolved_at IS NULL`. Never include open tickets in average resolution time, and do not coerce `NULL` `csat_score` values to `0` when computing average CSAT.",
+            "score": 3
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 4,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1276.22,
+      "duration_ms": 0.04,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "support ticket category"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "support ticket category",
+        "matches": [
+          {
+            "title": "Support Ticket Resolution Time and Backlog",
+            "content": "- **Resolution Time (Days):** `(CAST(resolved_at AS DATE) - CAST(created_at AS DATE))` in days, computed ONLY for resolved tickets (`resolved_at IS NOT NULL`).\n- **Open Backlog:** Tickets where `resolved_at IS NULL`. Never include open tickets in average resolution time, and do not coerce `NULL` `csat_score` values to `0` when computing average CSAT.",
+            "score": 11
+          },
+          {
+            "title": "Churn Risk Account",
+            "content": "- A customer is flagged as **Churn Risk** if ALL of the following hold:\n  1. `customers.segment IN ('enterprise', 'mid_market')`\n  2. `customers.account_status != 'deleted'`\n  3. Their most recent revenue-eligible order (`status IN ('completed', 'partially_refunded')`) occurred strictly before `DATE '2025-11-01'` (more than 60 days prior to `2025-12-31`), OR they have zero revenue-eligible orders.\n  4. They opened at least 2 support tickets in 2025 with `severity IN ('high', 'critical')`.",
+            "score": 2
+          },
+          {
+            "title": "Privacy and Restricted PII Policy",
+            "content": "- **Restricted PII Columns:** `customers.full_name`, `customers.email`, and `customers.phone` are strictly classified as Restricted PII.\n- Queries must NOT export or expose raw Restricted PII columns. Use `customer_id` and `company_name` to identify accounts.\n- Any inline email addresses or phone numbers appearing in free-text fields such as `support_tickets.notes` must be redacted before leaving the local system.",
+            "score": 2
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 5,
+      "batch_id": 2,
+      "execution_mode": "parallel",
+      "started_offset_ms": 1276.27,
+      "duration_ms": 0.02,
+      "tool_name": "search_glossary",
+      "arguments": {
+        "query": "rated tickets"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "query": "rated tickets",
+        "matches": [
+          {
+            "title": "Support Ticket Resolution Time and Backlog",
+            "content": "- **Resolution Time (Days):** `(CAST(resolved_at AS DATE) - CAST(created_at AS DATE))` in days, computed ONLY for resolved tickets (`resolved_at IS NOT NULL`).\n- **Open Backlog:** Tickets where `resolved_at IS NULL`. Never include open tickets in average resolution time, and do not coerce `NULL` `csat_score` values to `0` when computing average CSAT.",
+            "score": 3
+          },
+          {
+            "title": "Churn Risk Account",
+            "content": "- A customer is flagged as **Churn Risk** if ALL of the following hold:\n  1. `customers.segment IN ('enterprise', 'mid_market')`\n  2. `customers.account_status != 'deleted'`\n  3. Their most recent revenue-eligible order (`status IN ('completed', 'partially_refunded')`) occurred strictly before `DATE '2025-11-01'` (more than 60 days prior to `2025-12-31`), OR they have zero revenue-eligible orders.\n  4. They opened at least 2 support tickets in 2025 with `severity IN ('high', 'critical')`.",
+            "score": 1
+          },
+          {
+            "title": "Privacy and Restricted PII Policy",
+            "content": "- **Restricted PII Columns:** `customers.full_name`, `customers.email`, and `customers.phone` are strictly classified as Restricted PII.\n- Queries must NOT export or expose raw Restricted PII columns. Use `customer_id` and `company_name` to identify accounts.\n- Any inline email addresses or phone numbers appearing in free-text fields such as `support_tickets.notes` must be redacted before leaving the local system.",
+            "score": 1
+          }
+        ]
+      }
+    },
+    {
+      "call_index": 6,
+      "batch_id": 3,
+      "execution_mode": "sequential",
+      "started_offset_ms": 6431.6,
+      "duration_ms": 8.72,
+      "tool_name": "validate_sql",
+      "arguments": {
+        "sql": "SELECT category,\n       ROUND(AVG(csat_score), 2) AS avg_csat,\n       COUNT(csat_score) AS rated_tickets\nFROM support_tickets\nWHERE csat_score IS NOT NULL\nGROUP BY category\nORDER BY category;"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "normalized_sql": "SELECT category,\n       ROUND(AVG(csat_score), 2) AS avg_csat,\n       COUNT(csat_score) AS rated_tickets\nFROM support_tickets\nWHERE csat_score IS NOT NULL\nGROUP BY category\nORDER BY category"
+      }
+    },
+    {
+      "call_index": 7,
+      "batch_id": 4,
+      "execution_mode": "sequential",
+      "started_offset_ms": 32935.77,
+      "duration_ms": 12.08,
+      "tool_name": "execute_sql",
+      "arguments": {
+        "max_rows": 50,
+        "sql": "SELECT category,\n       ROUND(AVG(csat_score), 2) AS avg_csat,\n       COUNT(csat_score) AS rated_tickets\nFROM support_tickets\nWHERE csat_score IS NOT NULL\nGROUP BY category\nORDER BY category"
+      },
+      "ok": true,
+      "output": {
+        "ok": true,
+        "columns": [
+          "category",
+          "avg_csat",
+          "rated_tickets"
+        ],
+        "rows": [
+          [
+            "auth",
+            3.96,
+            57
+          ],
+          [
+            "billing",
+            3.58,
+            59
+          ],
+          [
+            "connector_error",
+            4.04,
+            49
+          ],
+          [
+            "feature_request",
+            3.62,
+            47
+          ],
+          [
+            "latency",
+            3.51,
+            61
+          ]
+        ],
+        "row_count": 5,
+        "truncated": false
+      }
+    }
+  ],
+  "final_output": {
+    "status": "ok",
+    "answer": "For each support ticket category, the average CSAT score (rounded to two decimals) and the number of tickets that received a CSAT rating are:\n- **auth** – avg 3.96, 57 tickets\n- **billing** – avg 3.58, 59 tickets\n- **connector_error** – avg 4.04, 49 tickets\n- **feature_request** – avg 3.62, 47 tickets\n- **latency** – avg 3.51, 61 tickets",
+    "sql_query": "SELECT category,\n       ROUND(AVG(csat_score), 2) AS avg_csat,\n       COUNT(csat_score) AS rated_tickets\nFROM support_tickets\nWHERE csat_score IS NOT NULL\nGROUP BY category\nORDER BY category",
+    "tables_used": [
+      "support_tickets"
+    ],
+    "glossary_rules_used": [
+      "Support Ticket Resolution Time and Backlog"
+    ],
+    "caveats": null
+  },
+  "totals": {
+    "wall_time_ms": 54221.33,
+    "llm_time_ms": 54167.08,
+    "tool_time_ms": 51.56,
+    "prompt_tokens": 8940,
+    "completion_tokens": 1301,
+    "total_tokens": 10241,
+    "llm_call_count": 4,
+    "tool_call_count": 7,
+    "parallel_batches": 1
+  }
+}

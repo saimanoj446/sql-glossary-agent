@@ -1,0 +1,15 @@
+product_id,sku,product_name,category,unit_price,unit_cogs,is_active
+PROD-01,CMP-XS,Elastic Compute Node XS,Compute,120.00,38.00,true
+PROD-02,CMP-MD,Elastic Compute Node MD,Compute,450.00,140.00,true
+PROD-03,CMP-XL,Dedicated GPU Cluster XL,Compute,1800.00,720.00,true
+PROD-04,CMP-LEGACY,Gen1 Batch Compute,Compute,250.00,110.00,false
+PROD-05,STG-STD,Columnar Lakehouse Storage 1TB,Storage,85.00,22.00,true
+PROD-06,STG-ARC,Cold Archive Tier 10TB,Storage,190.00,55.00,true
+PROD-07,STG-NVME,Hot NVMe Cache 500GB,Storage,320.00,95.00,true
+PROD-08,CON-SF,Snowflake Sync Connector,Connectors,210.00,30.00,true
+PROD-09,CON-DBX,Delta Lake Direct Connector,Connectors,240.00,35.00,true
+PROD-10,CON-KAFKA,Streaming Kafka Ingest,Connectors,390.00,75.00,true
+PROD-11,CON-SAP,Legacy ERP Connector,Connectors,600.00,190.00,false
+PROD-12,SUP-24X7,Enterprise 24x7 SLA,Support,950.00,280.00,true
+PROD-13,SUP-TAM,Dedicated Technical Advisor,Support,1500.00,610.00,true
+PROD-14,GOV-AUDIT,Zero-Copy Governance Pack,Governance,520.00,65.00,true

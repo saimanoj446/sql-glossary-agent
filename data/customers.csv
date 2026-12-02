@@ -1,0 +1,141 @@
+customer_id,full_name,email,phone,company_name,segment,region,signup_date,account_status
+CUST-0001,David Patel,david.patel.1@signalforgeai.example.com,+1-555-450-4657,SignalForge AI,enterprise,NA,2023-07-07,active
+CUST-0002,Bob Patel,bob.patel.2@bluepeakbio.example.com,+1-555-423-4811,BluePeak Bio,mid_market,NA,2024-02-21,active
+CUST-0003,Rohan Nakamura,rohan.nakamura.3@cobaltlogistics.example.com,+1-555-659-5557,Cobalt Logistics,smb,NA,2023-12-02,active
+CUST-0004,Kavya Lindqvist,kavya.lindqvist.4@redwoodfintech.example.com,+1-555-420-6514,Redwood FinTech,enterprise,NA,2025-01-14,paused
+CUST-0005,Tariq Lindqvist,tariq.lindqvist.5@northstarfreight.example.com,+1-555-947-8527,Northstar Freight,mid_market,LATAM,2025-02-23,active
+CUST-0006,Julian Kim,julian.kim.6@oakridgecapital.example.com,+1-555-570-4150,Oakridge Capital,smb,NA,2024-04-20,active
+CUST-0007,Carol Kim,carol.kim.7@cobaltlogistics.example.com,+1-555-303-7227,Cobalt Logistics,mid_market,EMEA,2025-01-26,active
+CUST-0008,Liam Okafor,liam.okafor.8@signalforgeai.example.com,+1-555-918-2169,SignalForge AI,smb,NA,2024-05-25,active
+CUST-0009,Maya Lindqvist,maya.lindqvist.9@meridianbio.example.com,+1-555-424-6313,Meridian Bio,smb,APAC,2024-04-23,paused
+CUST-0010,Kavya Nakamura,kavya.nakamura.10@signalforgeai.example.com,+1-555-267-4456,SignalForge AI,smb,EMEA,2024-10-15,active
+CUST-0011,Priya Nakamura,priya.nakamura.11@nimbuspayments.example.com,+1-555-346-5339,Nimbus Payments,enterprise,APAC,2024-07-01,active
+CUST-0012,Noah Silva,noah.silva.12@summitcommerce.example.com,+1-555-608-6930,Summit Commerce,enterprise,LATAM,2025-11-18,active
+CUST-0013,Bob Kim,bob.kim.13@kestrelcloud.example.com,+1-555-356-3621,Kestrel Cloud,smb,EMEA,2023-05-20,active
+CUST-0014,Tariq Vance,tariq.vance.14@ironcladsecurity.example.com,+1-555-457-1188,Ironclad Security,smb,NA,2024-07-09,active
+CUST-0015,Kavya Chen,kavya.chen.15@harborhealth.example.com,+1-555-645-3591,Harbor Health,mid_market,LATAM,2024-07-02,deleted
+CUST-0016,Farhan Mehta,farhan.mehta.16@kestrelcloud.example.com,+1-555-840-5889,Kestrel Cloud,smb,EMEA,2024-02-21,active
+CUST-0017,Farhan Mehta,farhan.mehta.17@ironcladsecurity.example.com,+1-555-200-6310,Ironclad Security,mid_market,NA,2025-01-22,paused
+CUST-0018,Julian Okafor,julian.okafor.18@northstarfreight.example.com,+1-555-446-2290,Northstar Freight,enterprise,EMEA,2023-05-31,deleted
+CUST-0019,Rohan Nair,rohan.nair.19@redwoodfintech.example.com,+1-555-331-8787,Redwood FinTech,smb,NA,2025-05-25,deleted
+CUST-0020,Rohan Nair,rohan.nair.20@vanguardretail.example.com,+1-555-930-6107,Vanguard Retail,mid_market,EMEA,2025-02-12,active
+CUST-0021,Quinn Vance,quinn.vance.21@kestrelcloud.example.com,+1-555-453-4681,Kestrel Cloud #4,enterprise,NA,2024-04-25,active
+CUST-0022,Alice Chen,alice.chen.22@northstarfreight.example.com,+1-555-434-2104,Northstar Freight #5,smb,APAC,2023-06-04,active
+CUST-0023,Isha Alvarez,isha.alvarez.23@beaconlabs.example.com,+1-555-419-9834,Beacon Labs #6,enterprise,LATAM,2025-09-04,active
+CUST-0024,Priya Nair,priya.nair.24@crestviewenergy.example.com,+1-555-394-2545,Crestview Energy #7,enterprise,EMEA,2025-05-26,active
+CUST-0025,Bob Alvarez,bob.alvarez.25@kestrelcloud.example.com,+1-555-262-7596,Kestrel Cloud #8,smb,APAC,2023-08-21,active
+CUST-0026,Grace Mehta,grace.mehta.26@nimbuspayments.example.com,+1-555-343-7912,Nimbus Payments #9,enterprise,EMEA,2023-06-13,active
+CUST-0027,Rohan Chen,rohan.chen.27@northstarfreight.example.com,+1-555-867-9856,Northstar Freight #1,smb,LATAM,2024-05-08,active
+CUST-0028,Priya Vance,priya.vance.28@vanguardretail.example.com,+1-555-610-1960,Vanguard Retail #2,enterprise,NA,2025-03-19,active
+CUST-0029,Olivia Lindqvist,olivia.lindqvist.29@crestviewenergy.example.com,+1-555-913-8973,Crestview Energy #3,enterprise,NA,2023-05-09,active
+CUST-0030,Rohan Patel,rohan.patel.30@cascaderobotics.example.com,+1-555-258-1821,Cascade Robotics #4,smb,EMEA,2023-11-28,active
+CUST-0031,Quinn Chen,quinn.chen.31@heliosgrid.example.com,+1-555-270-2113,Helios Grid #5,smb,NA,2023-09-12,deleted
+CUST-0032,Sofia Okafor,sofia.okafor.32@summitcommerce.example.com,+1-555-808-1651,Summit Commerce #6,smb,NA,2024-10-18,deleted
+CUST-0033,Grace Alvarez,grace.alvarez.33@cascaderobotics.example.com,+1-555-444-5351,Cascade Robotics #7,mid_market,EMEA,2024-09-15,active
+CUST-0034,Carol Patel,carol.patel.34@nimbuspayments.example.com,+1-555-836-2638,Nimbus Payments #8,enterprise,NA,2024-07-06,active
+CUST-0035,Liam Silva,liam.silva.35@bluepeakbio.example.com,+1-555-450-7054,BluePeak Bio #9,mid_market,EMEA,2024-09-20,active
+CUST-0036,Quinn Patel,quinn.patel.36@meridianbio.example.com,+1-555-506-2697,Meridian Bio #1,smb,NA,2023-09-03,paused
+CUST-0037,Rohan Ramirez,rohan.ramirez.37@signalforgeai.example.com,+1-555-488-4450,SignalForge AI #2,smb,NA,2024-07-03,active
+CUST-0038,Isha Silva,isha.silva.38@northstarfreight.example.com,+1-555-294-7939,Northstar Freight #3,smb,NA,2024-11-23,active
+CUST-0039,Isha Ramirez,isha.ramirez.39@nimbuspayments.example.com,+1-555-764-8007,Nimbus Payments #4,mid_market,NA,2023-11-11,active
+CUST-0040,Liam Brooks,liam.brooks.40@meridianbio.example.com,+1-555-351-8041,Meridian Bio #5,enterprise,NA,2023-04-01,paused
+CUST-0041,Grace Alvarez,grace.alvarez.41@cobaltlogistics.example.com,+1-555-882-2684,Cobalt Logistics #6,mid_market,EMEA,2025-04-21,deleted
+CUST-0042,Elena Silva,elena.silva.42@cobaltlogistics.example.com,+1-555-366-3900,Cobalt Logistics #7,smb,NA,2024-11-20,active
+CUST-0043,Noah Nair,noah.nair.43@cobaltlogistics.example.com,+1-555-473-3608,Cobalt Logistics #8,smb,NA,2023-03-30,paused
+CUST-0044,Hector Okafor,hector.okafor.44@nimbuspayments.example.com,+1-555-558-6000,Nimbus Payments #9,smb,APAC,2024-04-10,active
+CUST-0045,Grace Nakamura,grace.nakamura.45@cascaderobotics.example.com,+1-555-485-2137,Cascade Robotics #1,smb,NA,2025-11-18,active
+CUST-0046,Rohan Kowalski,rohan.kowalski.46@acmeanalytics.example.com,+1-555-318-5279,Acme Analytics #2,enterprise,LATAM,2024-07-06,active
+CUST-0047,Tariq Nakamura,tariq.nakamura.47@silverlinemedia.example.com,+1-555-946-6139,Silverline Media #3,mid_market,LATAM,2023-09-03,active
+CUST-0048,Sofia Okafor,sofia.okafor.48@signalforgeai.example.com,+1-555-245-8144,SignalForge AI #4,enterprise,LATAM,2024-02-17,active
+CUST-0049,Carol Alvarez,carol.alvarez.49@cascaderobotics.example.com,+1-555-838-6143,Cascade Robotics #5,smb,NA,2024-09-16,active
+CUST-0050,Noah Kowalski,noah.kowalski.50@atlasmanufacturing.example.com,+1-555-913-5844,Atlas Manufacturing #6,mid_market,NA,2025-02-24,active
+CUST-0051,Farhan Brooks,farhan.brooks.51@summitcommerce.example.com,+1-555-508-7653,Summit Commerce #7,mid_market,NA,2024-08-19,active
+CUST-0052,Sofia Brooks,sofia.brooks.52@cascaderobotics.example.com,+1-555-676-8238,Cascade Robotics #8,mid_market,NA,2025-09-05,active
+CUST-0053,Farhan Alvarez,farhan.alvarez.53@bluepeakbio.example.com,+1-555-490-9445,BluePeak Bio #9,smb,EMEA,2023-07-20,paused
+CUST-0054,Hector Alvarez,hector.alvarez.54@harborhealth.example.com,+1-555-430-4262,Harbor Health #1,enterprise,NA,2025-09-09,active
+CUST-0055,Carol Vance,carol.vance.55@crestviewenergy.example.com,+1-555-844-4185,Crestview Energy #2,smb,NA,2025-04-07,active
+CUST-0056,Alice Silva,alice.silva.56@kestrelcloud.example.com,+1-555-997-7965,Kestrel Cloud #3,enterprise,APAC,2025-08-18,active
+CUST-0057,Hector Silva,hector.silva.57@kestrelcloud.example.com,+1-555-667-3184,Kestrel Cloud #4,smb,EMEA,2024-10-20,deleted
+CUST-0058,Olivia Brooks,olivia.brooks.58@ironcladsecurity.example.com,+1-555-636-9976,Ironclad Security #5,mid_market,NA,2025-09-08,active
+CUST-0059,Hector Kim,hector.kim.59@signalforgeai.example.com,+1-555-984-9540,SignalForge AI #6,mid_market,NA,2025-06-28,active
+CUST-0060,Julian Okafor,julian.okafor.60@signalforgeai.example.com,+1-555-543-6238,SignalForge AI #7,smb,NA,2023-11-14,active
+CUST-0061,Elena Fischer,elena.fischer.61@vanguardretail.example.com,+1-555-265-7797,Vanguard Retail #8,mid_market,EMEA,2025-05-10,active
+CUST-0062,Noah Nakamura,noah.nakamura.62@summitcommerce.example.com,+1-555-912-1320,Summit Commerce #9,smb,APAC,2025-02-27,active
+CUST-0063,Liam Lindqvist,liam.lindqvist.63@atlasmanufacturing.example.com,+1-555-629-9818,Atlas Manufacturing #1,smb,EMEA,2024-04-05,active
+CUST-0064,Isha Nakamura,isha.nakamura.64@beaconlabs.example.com,+1-555-229-7371,Beacon Labs #2,mid_market,EMEA,2025-04-17,active
+CUST-0065,Olivia Silva,olivia.silva.65@redwoodfintech.example.com,+1-555-837-9751,Redwood FinTech #3,enterprise,NA,2023-03-06,active
+CUST-0066,Noah Ramirez,noah.ramirez.66@nimbuspayments.example.com,+1-555-386-1823,Nimbus Payments #4,mid_market,NA,2025-07-29,active
+CUST-0067,Maya Lindqvist,maya.lindqvist.67@crestviewenergy.example.com,+1-555-458-2341,Crestview Energy #5,mid_market,APAC,2023-04-26,deleted
+CUST-0068,Liam Okafor,liam.okafor.68@bluepeakbio.example.com,+1-555-999-1659,BluePeak Bio #6,smb,LATAM,2024-02-22,paused
+CUST-0069,Tariq Ramirez,tariq.ramirez.69@cobaltlogistics.example.com,+1-555-329-8758,Cobalt Logistics #7,smb,EMEA,2024-03-31,active
+CUST-0070,Isha Nair,isha.nair.70@silverlinemedia.example.com,+1-555-371-2876,Silverline Media #8,smb,NA,2024-10-08,active
+CUST-0071,Alice Silva,alice.silva.71@harborhealth.example.com,+1-555-789-7149,Harbor Health #9,mid_market,APAC,2023-06-14,active
+CUST-0072,Hector Chen,hector.chen.72@harborhealth.example.com,+1-555-900-2983,Harbor Health #1,smb,EMEA,2023-04-04,active
+CUST-0073,Noah Alvarez,noah.alvarez.73@silverlinemedia.example.com,+1-555-270-9289,Silverline Media #2,smb,NA,2025-05-19,paused
+CUST-0074,David Nakamura,david.nakamura.74@silverlinemedia.example.com,+1-555-850-8532,Silverline Media #3,smb,EMEA,2024-07-16,active
+CUST-0075,Rohan Nair,rohan.nair.75@beaconlabs.example.com,+1-555-676-8136,Beacon Labs #4,smb,EMEA,2024-10-31,paused
+CUST-0076,Carol Lindqvist,carol.lindqvist.76@nimbuspayments.example.com,+1-555-449-8613,Nimbus Payments #5,mid_market,EMEA,2024-11-28,active
+CUST-0077,Kavya Ramirez,kavya.ramirez.77@beaconlabs.example.com,+1-555-417-6813,Beacon Labs #6,smb,NA,2024-07-28,active
+CUST-0078,Quinn Okafor,quinn.okafor.78@bluepeakbio.example.com,+1-555-447-7658,BluePeak Bio #7,mid_market,APAC,2025-09-11,active
+CUST-0079,Priya Vance,priya.vance.79@acmeanalytics.example.com,+1-555-295-5820,Acme Analytics #8,mid_market,EMEA,2024-09-28,active
+CUST-0080,Liam Vance,liam.vance.80@meridianbio.example.com,+1-555-743-6632,Meridian Bio #9,mid_market,APAC,2024-11-17,active
+CUST-0081,Olivia Lindqvist,olivia.lindqvist.81@harborhealth.example.com,+1-555-457-4777,Harbor Health #1,enterprise,NA,2023-09-11,active
+CUST-0082,Farhan Okafor,farhan.okafor.82@vanguardretail.example.com,+1-555-956-8933,Vanguard Retail #2,mid_market,EMEA,2024-08-11,deleted
+CUST-0083,Grace Lindqvist,grace.lindqvist.83@cobaltlogistics.example.com,+1-555-569-3939,Cobalt Logistics #3,mid_market,APAC,2023-09-26,active
+CUST-0084,Bob Mehta,bob.mehta.84@harborhealth.example.com,+1-555-914-3068,Harbor Health #4,smb,APAC,2023-08-08,paused
+CUST-0085,Sofia Lindqvist,sofia.lindqvist.85@beaconlabs.example.com,+1-555-690-8216,Beacon Labs #5,mid_market,LATAM,2024-06-10,deleted
+CUST-0086,Priya Chen,priya.chen.86@bluepeakbio.example.com,+1-555-610-9056,BluePeak Bio #6,enterprise,EMEA,2023-04-29,active
+CUST-0087,Sofia Lindqvist,sofia.lindqvist.87@bluepeakbio.example.com,+1-555-454-2940,BluePeak Bio #7,mid_market,NA,2024-04-16,active
+CUST-0088,Maya Vance,maya.vance.88@nimbuspayments.example.com,+1-555-504-8025,Nimbus Payments #8,mid_market,EMEA,2023-08-01,deleted
+CUST-0089,Grace Alvarez,grace.alvarez.89@vanguardretail.example.com,+1-555-470-2330,Vanguard Retail #9,enterprise,NA,2023-06-12,active
+CUST-0090,Noah Vance,noah.vance.90@oakridgecapital.example.com,+1-555-681-5771,Oakridge Capital #1,enterprise,NA,2024-08-11,active
+CUST-0091,Olivia Chen,olivia.chen.91@cobaltlogistics.example.com,+1-555-470-4241,Cobalt Logistics #2,mid_market,EMEA,2023-11-11,paused
+CUST-0092,Elena Chen,elena.chen.92@northstarfreight.example.com,+1-555-369-6039,Northstar Freight #3,smb,APAC,2024-08-23,active
+CUST-0093,Olivia Fischer,olivia.fischer.93@harborhealth.example.com,+1-555-916-7594,Harbor Health #4,smb,EMEA,2025-10-17,active
+CUST-0094,Tariq Patel,tariq.patel.94@crestviewenergy.example.com,+1-555-952-6280,Crestview Energy #5,smb,NA,2024-04-22,deleted
+CUST-0095,Sofia Brooks,sofia.brooks.95@acmeanalytics.example.com,+1-555-983-5415,Acme Analytics #6,smb,APAC,2024-01-03,active
+CUST-0096,Olivia Silva,olivia.silva.96@signalforgeai.example.com,+1-555-385-8141,SignalForge AI #7,smb,EMEA,2023-07-15,active
+CUST-0097,Noah Kowalski,noah.kowalski.97@cascaderobotics.example.com,+1-555-886-2713,Cascade Robotics #8,smb,NA,2025-10-20,active
+CUST-0098,Maya Kim,maya.kim.98@meridianbio.example.com,+1-555-237-8451,Meridian Bio #9,enterprise,NA,2023-09-04,deleted
+CUST-0099,Maya Kim,maya.kim.99@ironcladsecurity.example.com,+1-555-201-9889,Ironclad Security #1,mid_market,NA,2025-01-19,active
+CUST-0100,Priya Alvarez,priya.alvarez.100@nimbuspayments.example.com,+1-555-978-1845,Nimbus Payments #2,enterprise,EMEA,2024-08-21,active
+CUST-0101,Priya Chen,priya.chen.101@acmeanalytics.example.com,+1-555-845-4920,Acme Analytics #3,smb,NA,2023-02-07,active
+CUST-0102,Carol Okafor,carol.okafor.102@kestrelcloud.example.com,+1-555-672-2924,Kestrel Cloud #4,smb,NA,2024-08-29,active
+CUST-0103,Isha Nakamura,isha.nakamura.103@beaconlabs.example.com,+1-555-683-4993,Beacon Labs #5,mid_market,NA,2024-02-04,deleted
+CUST-0104,Quinn Fischer,quinn.fischer.104@redwoodfintech.example.com,+1-555-271-5526,Redwood FinTech #6,smb,APAC,2024-12-06,deleted
+CUST-0105,Quinn Lindqvist,quinn.lindqvist.105@acmeanalytics.example.com,+1-555-489-5891,Acme Analytics #7,smb,EMEA,2025-10-08,paused
+CUST-0106,Olivia Mehta,olivia.mehta.106@beaconlabs.example.com,+1-555-553-6446,Beacon Labs #8,mid_market,EMEA,2025-07-30,deleted
+CUST-0107,Grace Fischer,grace.fischer.107@cobaltlogistics.example.com,+1-555-785-7274,Cobalt Logistics #9,mid_market,APAC,2023-04-09,active
+CUST-0108,Priya Fischer,priya.fischer.108@atlasmanufacturing.example.com,+1-555-595-3492,Atlas Manufacturing #1,mid_market,NA,2025-11-03,deleted
+CUST-0109,Kavya Kim,kavya.kim.109@kestrelcloud.example.com,+1-555-650-2633,Kestrel Cloud #2,mid_market,EMEA,2023-11-01,active
+CUST-0110,Elena Chen,elena.chen.110@beaconlabs.example.com,+1-555-471-6546,Beacon Labs #3,smb,NA,2023-06-23,paused
+CUST-0111,Rohan Nakamura,rohan.nakamura.111@cascaderobotics.example.com,+1-555-841-8994,Cascade Robotics #4,smb,NA,2023-05-30,active
+CUST-0112,Julian Okafor,julian.okafor.112@bluepeakbio.example.com,+1-555-644-2612,BluePeak Bio #5,smb,APAC,2023-08-03,active
+CUST-0113,Julian Silva,julian.silva.113@acmeanalytics.example.com,+1-555-247-6314,Acme Analytics #6,smb,NA,2025-02-15,active
+CUST-0114,Hector Mehta,hector.mehta.114@crestviewenergy.example.com,+1-555-779-3950,Crestview Energy #7,enterprise,NA,2025-03-03,active
+CUST-0115,Hector Vance,hector.vance.115@summitcommerce.example.com,+1-555-346-4804,Summit Commerce #8,mid_market,NA,2024-06-15,active
+CUST-0116,Olivia Silva,olivia.silva.116@harborhealth.example.com,+1-555-893-9955,Harbor Health #9,enterprise,EMEA,2024-12-17,deleted
+CUST-0117,Julian Alvarez,julian.alvarez.117@crestviewenergy.example.com,+1-555-906-5097,Crestview Energy #1,mid_market,NA,2025-03-07,paused
+CUST-0118,David Okafor,david.okafor.118@atlasmanufacturing.example.com,+1-555-785-6881,Atlas Manufacturing #2,smb,LATAM,2024-09-05,active
+CUST-0119,Maya Lindqvist,maya.lindqvist.119@acmeanalytics.example.com,+1-555-779-1803,Acme Analytics #3,smb,APAC,2024-08-18,active
+CUST-0120,Hector Brooks,hector.brooks.120@silverlinemedia.example.com,+1-555-424-4115,Silverline Media #4,smb,EMEA,2023-10-17,active
+CUST-0121,Bob Lindqvist,bob.lindqvist.121@nimbuspayments.example.com,+1-555-234-6977,Nimbus Payments #5,smb,NA,2024-09-05,active
+CUST-0122,Noah Ramirez,noah.ramirez.122@vanguardretail.example.com,+1-555-335-9837,Vanguard Retail #6,smb,NA,2025-11-02,paused
+CUST-0123,Farhan Lindqvist,farhan.lindqvist.123@beaconlabs.example.com,+1-555-502-6549,Beacon Labs #7,smb,EMEA,2023-06-13,active
+CUST-0124,Hector Kim,hector.kim.124@atlasmanufacturing.example.com,+1-555-770-6992,Atlas Manufacturing #8,enterprise,NA,2024-07-04,active
+CUST-0125,Olivia Kowalski,olivia.kowalski.125@signalforgeai.example.com,+1-555-798-7242,SignalForge AI #9,smb,LATAM,2023-08-19,active
+CUST-0126,Priya Patel,priya.patel.126@oakridgecapital.example.com,+1-555-774-6374,Oakridge Capital #1,smb,NA,2023-05-19,active
+CUST-0127,Olivia Silva,olivia.silva.127@harborhealth.example.com,+1-555-864-7689,Harbor Health #2,enterprise,NA,2023-03-27,active
+CUST-0128,Priya Chen,priya.chen.128@kestrelcloud.example.com,+1-555-440-9807,Kestrel Cloud #3,enterprise,EMEA,2025-05-17,active
+CUST-0129,Elena Silva,elena.silva.129@crestviewenergy.example.com,+1-555-870-2622,Crestview Energy #4,smb,EMEA,2024-08-04,active
+CUST-0130,Liam Okafor,liam.okafor.130@nimbuspayments.example.com,+1-555-655-4868,Nimbus Payments #5,smb,NA,2025-01-31,active
+CUST-0131,Liam Patel,liam.patel.131@atlasmanufacturing.example.com,+1-555-482-4109,Atlas Manufacturing #6,smb,LATAM,2025-07-29,active
+CUST-0132,Grace Alvarez,grace.alvarez.132@oakridgecapital.example.com,+1-555-221-1828,Oakridge Capital #7,smb,NA,2023-09-24,active
+CUST-0133,Grace Chen,grace.chen.133@meridianbio.example.com,+1-555-412-4538,Meridian Bio #8,smb,NA,2023-11-08,active
+CUST-0134,Tariq Patel,tariq.patel.134@signalforgeai.example.com,+1-555-348-3129,SignalForge AI #9,mid_market,APAC,2023-08-23,active
+CUST-0135,Alice Ramirez,alice.ramirez.135@acmeanalytics.example.com,+1-555-566-4898,Acme Analytics #1,smb,NA,2024-07-06,active
+CUST-0136,Noah Mehta,noah.mehta.136@kestrelcloud.example.com,+1-555-963-2041,Kestrel Cloud #2,mid_market,APAC,2023-08-21,active
+CUST-0137,Hector Brooks,hector.brooks.137@northstarfreight.example.com,+1-555-944-9543,Northstar Freight #3,mid_market,EMEA,2023-03-14,active
+CUST-0138,Priya Kim,priya.kim.138@atlasmanufacturing.example.com,+1-555-636-2768,Atlas Manufacturing #4,mid_market,LATAM,2023-06-09,paused
+CUST-0139,Kavya Brooks,kavya.brooks.139@redwoodfintech.example.com,+1-555-267-3067,Redwood FinTech #5,mid_market,EMEA,2024-11-05,active
+CUST-0140,Tariq Mehta,tariq.mehta.140@harborhealth.example.com,+1-555-664-9282,Harbor Health #6,smb,NA,2023-09-01,paused

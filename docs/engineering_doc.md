@@ -46,7 +46,7 @@ The agent loads four local CSVs (`customers`, `products`, `orders`, `support_tic
 | Tools | 4 tools (`list_tables`, `get_table_schema`, `search_glossary`, `execute_sql`) | Separate `validate_sql`; Python/shell tool | Separate `validate_sql` burned 3.5k tokens/run on 15/15 SQL queries; shell/Python tools add needless risk. |
 | Retrieval | In-memory DuckDB (`enable_external_access=false`) + keyword/synonym glossary | Vector embeddings RAG, SQLite | Exact DuckDB SQL prevents chunk hallucination and gives thread-safe cursors + `NULLIF`; small glossary needs no vector DB. |
 | Error Handling | DuckDB `EXPLAIN` feedback (`Q21`, `Q24` self-healed), TPM backoff, plan fallback, unexecuted-SQL guard | Failing on first SQL error, blind long retries, trusting unexecuted numbers | Binder feedback enables 1-turn recovery; blocking unexecuted SQL prevents fabricated metrics. |
-| Tests | 12 `pytest` tests (privacy, SQL guards, concurrency, invariants) + 24-input live eval | Ad-hoc manual checks | Unit tests catch regressions in ~1.3s offline; 24 live runs expose real LLM/API failure modes. |
+| Tests | 12 `pytest` tests + 24-input live eval | Ad-hoc manual checks | Unit tests catch privacy/SQL/concurrency bugs in 1.3s; live runs catch LLM failures. |
 
 ## 6. AI Coding Assistant Disclosure
 An AI coding assistant scaffolded modules, tests, and Phase 2 refactors. Two bugs it introduced that we caught and fixed:

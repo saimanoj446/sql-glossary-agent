@@ -6,7 +6,7 @@
 ## Quickstart (3 Commands)
 
 ```bash
-git clone <repo-url> && cd e6data
+git clone https://github.com/saimanoj446/sql-glossary-agent.git && cd sql-glossary-agent
 pip install -r requirements.txt
 GROQ_API_KEY=your_groq_api_key python main.py "What was total net revenue in Q3 2025?"
 ```

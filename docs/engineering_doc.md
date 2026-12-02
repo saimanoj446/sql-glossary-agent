@@ -1,5 +1,7 @@
 # Engineering Design & Debugging Doc: Local SQL & Glossary Agent
 
+**Repository:** [https://github.com/saimanoj446/sql-glossary-agent](https://github.com/saimanoj446/sql-glossary-agent)
+
 ## 1. Verifiable Outcome & Architecture
 **Outcome:** Given a natural-language question about a local e-commerce analytics dataset and its business glossary, return the verified answer, the exact SQL query that produced it, and citations to the tables and glossary rules used.
 

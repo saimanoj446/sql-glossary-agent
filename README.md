@@ -11,7 +11,7 @@ pip install -r requirements.txt
 GROQ_API_KEY=your_groq_api_key python main.py "What was total net revenue in Q3 2025?"
 ```
 
-*(On Windows PowerShell: copy `.env.example` to `.env`, add `GROQ_API_KEY=...`, then run `.venv\Scripts\python.exe main.py "What was total net revenue in Q3 2025?"`.)*
+*(On Windows PowerShell: `$env:GROQ_API_KEY="your_groq_api_key"; python main.py "What was total net revenue in Q3 2025?"`.)*
 
 ## Repository Structure
 
@@ -21,10 +21,8 @@ GROQ_API_KEY=your_groq_api_key python main.py "What was total net revenue in Q3 
 - `src/privacy.py` — Restricted PII column blocking/masking (`full_name`, `email`, `phone`) and regex scrubbing of emails, phone numbers, and API credentials.
 - `src/logger.py` — Writes per-run `logs/<run_id>.md` and `logs/<run_id>.json` traces (input, plan, tool inputs/outputs, final output, latency, and token cost).
 - `data/` — Deterministic CSV tables (`customers.csv`, `products.csv`, `orders.csv`, `support_tickets.csv`) and `glossary.md`.
-- `eval/` — 24-question varied benchmark (`questions.py`, `run_eval.py`, `analyze_logs.py`, `compare_phases.py`, `audit_runs.py`).
+- `eval/` — 24-question varied benchmark (`questions.py`, `run_eval.py`, `analyze_logs.py`, `compare_phases.py`).
 - `logs/phase1_eval/` & `logs/phase2_eval/` — Full Phase 1 and Phase 2 evaluation logs.
-- `docs/engineering_doc.md` — <=4-page engineering design & debugging document.
-- `docs/demo_script.md` — ~3-minute screen+voice video walkthrough script.
 
 ## Running Tests & Comparisons
 
